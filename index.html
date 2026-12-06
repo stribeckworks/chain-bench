@@ -220,6 +220,10 @@ tr:last-child td{border-bottom:0}
 .welcome .logo{height:52px;margin-bottom:10px;align-self:flex-start}
 .welcome h1{font-size:clamp(36px,9vw,54px);line-height:1.02}
 .welcome p{font-size:17px;color:var(--muted);max-width:44ch}
+.guidecta{justify-content:space-between;gap:14px;text-align:left;padding:12px 18px;margin-top:4px}
+.guidecta b{display:block;font-size:16px}
+.guidecta small{display:block;font-size:13px;font-weight:500;opacity:.8;margin-top:2px}
+.guidecta .arrow{font-size:22px;line-height:1}
 .mlist{display:flex;flex-direction:column}
 .mitem{display:flex;flex-direction:column;gap:2px;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:14px 2px}
 .mitem b{font-family:var(--display);font-size:22px;letter-spacing:.05em;text-transform:uppercase}
@@ -1315,7 +1319,8 @@ function welcomeLead() {
   logo.src = $("header .logo").src;
   return h("div", { class: "welcome" }, logo,
     h("h1", null, "Wax your chain, one step at a time."),
-    h("p", null, "Chain Bench tailors the steps to how you wax, runs the timers, and remembers when each chain is due for a re-wax. A few quick questions set it up."));
+    h("p", null, "Chain Bench tailors the steps to how you wax, runs the timers, and remembers when each chain is due for a re-wax. A few quick questions set it up."),
+    h("button", { class: "btn gold guidecta", onclick: () => { closeModal(); go("guide"); } }, h("span", null, h("b", null, "Just curious? Read the waxing guide first"), h("small", null, "How waxing works, the method, and videos. No setup needed.")), h("span", { class: "arrow", "aria-hidden": "true" }, "→")));
 }
 
 /* ---------- navigation ---------- */
@@ -1350,7 +1355,15 @@ function render() {
   app.className = ui.tab === "log" ? "wide" : "";
   if (Store.mode === "loading") { app.append(h("div", { class: "empty" }, h("h2", null, "Opening your bench…"))); return; }
   if (Store.loaded && !settings().setupDone) {
-    app.append(h("div", { class: "empty" }, h("h2", null, "Welcome to Chain Bench"), h("p", null, "A few quick questions tailor the steps to how you wax."), h("button", { class: "btn primary", onclick: () => setupWizard(false) }, "Set up your bench")));
+    if (!setupShown) ui.tab = "board";
+    if (ui.tab === "guide") {
+      const start = () => { setupShown = false; go("board"); };
+      app.append(h("div", { class: "viewhead" }, h("button", { class: "link", onclick: start }, "← Back to setup"), h("h1", null, "Guide")), renderGuide(),
+        h("div", { class: "empty" }, h("h2", null, "Ready to wax a chain?"), h("p", null, "A few quick questions tailor the steps to how you wax."), h("button", { class: "btn primary", onclick: start }, "Set up your bench")));
+      window.scrollTo(0, y);
+      return;
+    }
+    app.append(h("div", { class: "empty" }, h("h2", null, "Welcome to Chain Bench"), h("p", null, "A few quick questions tailor the steps to how you wax."), h("button", { class: "btn primary", onclick: () => setupWizard(false) }, "Set up your bench"), h("button", { class: "btn ghost", onclick: () => go("guide") }, "Read the waxing guide")));
     if (!setupShown) { setupShown = true; setupWizard(false); }
     return;
   }
