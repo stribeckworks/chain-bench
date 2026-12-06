@@ -1,0 +1,1669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chain Bench</title>
+<meta name="description" content="Chain Bench by Stribeck Works: step-by-step chain waxing instructions tailored to how you wax, with built-in timers and re-wax tracking.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Antonio:wght@600;700&family=Montserrat:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: one column. The current step is the page; everything else is a quiet line around it. */
+:root{
+  --bg:#F3EDE1; --surface:#FBF7EE; --ink:#222222; --muted:#6B6357; --line:#DDD3C0;
+  --gold:#DA9422; --gold-ink:#8C5A0C; --gold-soft:#F3DFB8;
+  --ok:#2F7A4C; --warn:#A8580F; --bad:#B3261E;
+  --display:"Antonio","Arial Narrow",sans-serif;
+  --body:"Montserrat",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --bg:#1A1916; --surface:#24221E; --ink:#F0EADF; --muted:#A69E90; --line:#3A362F;
+  --gold:#E3A33B; --gold-ink:#E9B259; --gold-soft:#3B301D;
+  --ok:#62B386; --warn:#E39A52; --bad:#EC6D64; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:.02em;margin:0;text-wrap:balance}
+p{margin:0}
+a{color:var(--gold-ink)}
+img{max-width:100%}
+.mono,.cd{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:6px}
+
+/* Header */
+header.top{display:flex;align-items:center;gap:14px;padding:10px 20px;border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:20}
+.home{display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;text-align:left;min-width:0}
+.logo{height:40px;width:auto;display:block;flex:none}
+:root[data-theme="dark"] .logo{background:#F3EDE1;border-radius:8px;padding:3px 6px;box-sizing:content-box;height:34px}
+.appname{font-family:var(--display);font-weight:700;font-size:20px;line-height:1;letter-spacing:.08em;text-transform:uppercase;border-left:1px solid var(--line);padding-left:12px}
+.appname .eyebrow{display:block;font-family:var(--body);font-weight:600;font-size:9px;letter-spacing:.22em;color:var(--gold-ink);margin-bottom:4px}
+.menubtn{margin-left:auto;display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:transparent;border-radius:999px;padding:8px 16px;font-weight:600;font-size:14px;min-height:40px}
+.menubtn:hover{border-color:var(--ink)}
+
+main{padding:20px 16px 40px;max-width:720px;margin:0 auto}
+main.wide{max-width:980px}
+.bench{display:flex;flex-direction:column;gap:18px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.spread{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+
+/* Buttons */
+.btn{border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:10px;padding:10px 18px;font-weight:600;min-height:46px;display:inline-flex;align-items:center;gap:6px;justify-content:center;text-align:center}
+.btn.primary{background:var(--ink);color:var(--surface)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#1D1406}
+.btn.ghost{border-color:var(--line)}
+.btn.danger{border-color:var(--bad);color:var(--bad)}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:14px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.link,.linkbtn{background:none;border:0;padding:0;font-size:14px;font-weight:500;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.link:hover,.linkbtn:hover{color:var(--ink)}
+.link.danger{color:var(--bad)}
+.iconbtn{border:1px solid var(--line);background:transparent;border-radius:999px;width:40px;height:40px;display:grid;place-items:center;font-size:20px;line-height:1;flex:none}
+.iconbtn:hover{border-color:var(--ink)}
+
+/* Chain switcher */
+.switch{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:transparent;border-radius:999px;padding:8px 14px;font-weight:600;font-size:14px;min-height:40px}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-current="true"],.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.chip .dot{width:8px;height:8px;border-radius:50%;background:var(--line);flex:none}
+.chip.t-run .dot{background:var(--gold)}
+.chip.t-due .dot{background:var(--bad)}
+.chip.t-wait .dot{background:var(--warn)}
+.chip .cd{font-size:13px;font-weight:500}
+.chip.add{border-color:transparent;color:var(--gold-ink);padding-left:6px}
+.chip.add:hover{border-color:transparent;text-decoration:underline}
+
+/* Wax pot bar */
+.pot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border:1px solid var(--line);border-radius:12px;font-size:14px}
+.potlab{font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.potstate{font-weight:600}
+.potstate.run{color:var(--gold-ink)}
+.potstate.ok{color:var(--ok)}
+.potact{margin-left:auto;display:flex;align-items:center;gap:14px}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.pill.ok{color:var(--ok)} .pill.warn{color:var(--warn)} .pill.bad{color:var(--bad)} .pill.gold{color:var(--gold-ink)} .pill.mute{color:var(--muted)}
+.jar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+.meter{height:4px;background:var(--line);border-radius:99px;overflow:hidden;width:110px}
+.meter i{display:block;height:100%;background:var(--gold)}
+.meter.full i{background:var(--bad)}
+
+/* Chain */
+.chead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.chead h1{font-size:40px;line-height:1}
+.meta{font-size:14px;color:var(--muted);margin-top:6px}
+.prog{display:flex;align-items:center;gap:12px;margin-top:14px}
+.progress{flex:1;height:4px;background:var(--line);border-radius:99px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--gold);border-radius:99px}
+.banner{border-radius:12px;padding:10px 14px;font-weight:600;margin-top:14px}
+.banner.bad{background:color-mix(in srgb,var(--bad) 13%,transparent);color:var(--bad)}
+.banner.warn{background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn)}
+
+/* Steps */
+ol.steps{list-style:none;margin:10px 0 0;padding:0}
+.num{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-family:var(--mono);font-size:11px;color:var(--muted);flex:none}
+.num.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.num.cur{background:var(--gold);border-color:var(--gold);color:#1D1406;font-weight:600}
+.srow{display:grid;grid-template-columns:24px 1fr auto auto;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line);font-size:15px}
+.srow.past .st{color:var(--muted)}
+.srow.skip .st{text-decoration:line-through}
+.srow.next{display:block;padding:0}
+.rowbtn{display:grid;grid-template-columns:24px 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;padding:10px 4px;font-size:15px}
+.srow.next .st{color:var(--muted);font-weight:500}
+.srow.next.open .st,.rowbtn:hover .st{color:var(--ink)}
+.pastsum{border-bottom:1px solid var(--line)}
+.pastsum .st{font-weight:600}
+.nextbody{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:2px 4px 14px 38px}
+li.sec{font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);padding:18px 4px 2px}
+
+/* The current step */
+.now{background:var(--surface);border:1px solid var(--ink);border-radius:16px;padding:22px;margin:14px 0 6px;display:flex;flex-direction:column;gap:16px;box-shadow:0 14px 30px -22px rgba(34,34,34,.45)}
+.now .eyebrow{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.nowt{font-size:30px;line-height:1.14;letter-spacing:.01em}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.ctl.opts{flex-direction:column;align-items:stretch;gap:8px}
+.opt,.pathopt{display:flex;flex-direction:column;gap:2px;text-align:left;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg)}
+.opt:hover,.pathopt:hover{border-color:var(--ink)}
+.opt b{font-size:16px}
+.opt.end{border-style:dashed}
+.timer{display:flex;flex-direction:column;gap:10px}
+.cd.big{font-size:clamp(52px,15vw,84px);font-weight:600;line-height:1;letter-spacing:-.02em}
+.cd.over{color:var(--bad)}
+.tbar{height:4px;background:var(--line);border-radius:99px;overflow:hidden}
+.tbar i{display:block;height:100%;width:0;background:var(--gold)}
+.count{font-size:15px}
+.count b{font-size:20px}
+.how{font-size:15px;border-left:3px solid var(--gold);padding:2px 0 2px 12px}
+.warnline{font-size:14px;font-weight:600;color:var(--bad)}
+.vids{display:flex;flex-direction:column;gap:4px;font-size:14px}
+.vids a{display:inline-flex;align-items:baseline;gap:6px;color:var(--ink);font-weight:600;text-decoration:none}
+.vids a:hover .vt{text-decoration:underline}
+.vids .vp{color:var(--gold-ink);font-size:12px;flex:none}
+.vids .vl{color:var(--muted);font-weight:500;font-family:var(--mono);font-size:12px}
+.vids .vn{color:var(--muted);font-size:13px;font-weight:500}
+.alt{margin:14px 4px 0}
+.flash{animation:fl 1s ease-in-out infinite}
+@keyframes fl{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.flash{animation:none;text-decoration:underline}}
+
+/* Finished chain */
+.donebox{background:var(--gold-soft);border-radius:14px;padding:16px 18px;margin-top:16px;display:flex;flex-direction:column;gap:12px}
+.rewax{border-left:3px solid var(--gold);padding-left:14px;margin-top:18px}
+.rewax h3{font-size:16px;letter-spacing:.1em;text-transform:uppercase}
+.rewax ul{margin:6px 0 0;padding-left:18px;font-size:15px}
+.rewax li{margin:5px 0}
+.finished h2{font-size:18px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px}
+.frow{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:10px 4px}
+.fmain{flex:1;display:flex;flex-direction:column;text-align:left;background:none;border:0;padding:0;min-width:0}
+.empty{text-align:center;padding:48px 16px;display:flex;flex-direction:column;align-items:center;gap:12px;color:var(--muted)}
+.empty h2{font-size:28px;color:var(--ink)}
+
+/* Notes and photos */
+.notes{border-top:1px solid var(--line);margin-top:20px;display:flex;flex-direction:column;gap:10px;padding-bottom:4px}
+.disc{display:flex;justify-content:space-between;align-items:center;width:100%;background:none;border:0;padding:14px 4px 4px;font-weight:600;font-size:15px;text-align:left}
+.note{font-size:14px;border-left:2px solid var(--line);padding-left:8px}
+.note time{color:var(--muted);font-size:12px;margin-right:6px}
+.photos{display:flex;gap:8px;flex-wrap:wrap}
+.photos figure{margin:0;width:92px}
+.photos img{width:92px;height:92px;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:block;background:var(--line);cursor:zoom-in}
+.photos figcaption{font-size:11px;color:var(--muted);line-height:1.2;margin-top:3px}
+.file-btn{position:relative;overflow:hidden;cursor:pointer}
+.file-btn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.promo{font-size:14px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px;margin-top:10px}
+.promo b{color:var(--ink)}
+
+/* Forms */
+input[type=text],input[type=number],input[type=search],select,textarea{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 12px;min-height:44px;width:100%}
+textarea{min-height:70px;resize:vertical}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
+label.f span{color:var(--muted);font-weight:500}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.paths{display:grid;grid-template-columns:1fr;gap:8px}
+.pathopt[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink);background:var(--surface)}
+.pathopt b{font-size:16px}
+
+/* Log and guide */
+.viewhead{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-bottom:18px}
+.viewhead h1{font-size:40px;line-height:1}
+.stack{display:flex;flex-direction:column;gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card h2{font-size:20px;text-transform:uppercase;letter-spacing:.06em}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-family:var(--display);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:13px;color:var(--muted);white-space:nowrap}
+td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.gsec{border-bottom:1px solid var(--line)}
+.gsec summary{display:flex;justify-content:space-between;align-items:center;gap:12px;list-style:none;cursor:pointer;padding:16px 4px;font-family:var(--display);font-weight:700;font-size:21px;letter-spacing:.05em;text-transform:uppercase}
+.gsec summary::-webkit-details-marker{display:none}
+.gsec summary::after{content:"+";font-family:var(--mono);font-weight:500;color:var(--muted)}
+.gsec[open] summary::after{content:"−"}
+.gbody{padding:0 4px 18px;display:flex;flex-direction:column;gap:10px;max-width:68ch}
+.gbody ul,.gbody ol{margin:0;padding-left:20px}
+.gbody li{margin:6px 0}
+
+/* Modal, menu, welcome, toasts */
+.scrim{position:fixed;inset:0;background:rgba(20,18,14,.55);display:grid;place-items:center;z-index:50;padding:16px}
+.modal{background:var(--surface);border-radius:18px;border:1px solid var(--line);width:min(560px,100%);max-height:calc(100% - 32px);overflow:auto;padding:22px;display:flex;flex-direction:column;gap:14px}
+.modal h2{font-size:26px}
+.scrim.full{background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow:auto;padding:28px 16px 40px}
+.scrim.full .modal{max-height:none;overflow:visible;flex:none}
+.welcome{width:min(560px,100%);display:flex;flex-direction:column;gap:12px;margin-bottom:22px}
+.welcome .logo{height:52px;margin-bottom:10px;align-self:flex-start}
+.welcome h1{font-size:clamp(36px,9vw,54px);line-height:1.02}
+.welcome p{font-size:17px;color:var(--muted);max-width:44ch}
+.mlist{display:flex;flex-direction:column}
+.mitem{display:flex;flex-direction:column;gap:2px;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:14px 2px}
+.mitem b{font-family:var(--display);font-size:22px;letter-spacing:.05em;text-transform:uppercase}
+.mitem:hover b,.mitem[aria-current="page"] b{color:var(--gold-ink)}
+.lightbox img{max-width:100%;border-radius:10px}
+.toasts{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:60;width:min(520px,calc(100% - 32px))}
+.toast{background:var(--ink);color:var(--surface);border-radius:12px;padding:12px 14px;font-weight:600;display:flex;gap:10px;justify-content:space-between;align-items:center;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.toast.alarm{background:var(--gold);color:#1D1406}
+footer.foot{max-width:720px;margin:0 auto 30px;padding:0 16px;font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:6px}
+
+@media (max-width:520px){
+  header.top{padding:8px 14px;gap:10px}
+  .logo{height:34px}
+  .appname{font-size:17px}
+  .chead h1,.viewhead h1{font-size:32px}
+  .now{padding:18px 16px}
+  .nowt{font-size:26px}
+  .grid2{grid-template-columns:1fr}
+  .nextbody{padding-left:4px}
+  .ctl .btn{flex:1 1 auto}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <button class="home" id="home" aria-label="Chain Bench home">
+    <img class="logo" src="data:image/png;base64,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" alt="Stribeck Works" width="80" height="40">
+    <span class="appname"><span class="eyebrow">Friction countermeasures</span>Chain Bench</span>
+  </button>
+  <button class="menubtn" id="btn-menu" aria-haspopup="dialog">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    Menu
+  </button>
+</header>
+<main id="app"></main>
+<footer class="foot">
+  <span id="foot-left"></span>
+  <span>Made by <a href="https://stribeck.works" target="_blank" rel="noopener">Stribeck Works</a>. Instructions combine <a href="https://zerofrictioncycling.com.au" target="_blank" rel="noopener">Zero Friction Cycling</a>'s published research with Stribeck Works' in-house testing and rider surveys.</span>
+</footer>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<div id="modal-root"></div>
+
+<script>
+"use strict";
+const EDITION = "zfc";
+const LS_KEY = "sw-chainbench-" + EDITION;
+
+/* ---------- tiny helpers ---------- */
+const $ = (s, el = document) => el.querySelector(s);
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  if (props) for (const [k, v] of Object.entries(props)) {
+    if (v == null || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k === "value") el.value = v;
+    else if (k === "checked") el.checked = !!v;
+    else if (k.startsWith("on") && typeof v === "function") el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? "" : String(v));
+  }
+  for (const c of kids.flat(Infinity)) {
+    if (c == null || c === false) continue;
+    el.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  }
+  return el;
+}
+const clone = o => JSON.parse(JSON.stringify(o ?? null));
+const rid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+const pad = n => String(n).padStart(2, "0");
+function fmtDur(ms) {
+  const neg = ms < 0; ms = Math.abs(ms);
+  const s = Math.floor(ms / 1000), hh = Math.floor(s / 3600), mm = Math.floor((s % 3600) / 60), ss = s % 60;
+  const t = hh ? `${hh}:${pad(mm)}:${pad(ss)}` : `${mm}:${pad(ss)}`;
+  return neg ? "+" + t : t;
+}
+const fmtTime = t => new Date(t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+const fmtDate = t => { const d = new Date(t); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const fmtWhen = t => { const d = new Date(t), n = new Date(); return d.toDateString() === n.toDateString() ? fmtTime(t) : d.toLocaleDateString([], { month: "short", day: "numeric" }) + " " + fmtTime(t); };
+const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const use = n => (window.claude && typeof window.claude.use === "function") ? window.claude.use(n).catch(() => null) : Promise.resolve(null);
+
+/* ---------- capabilities ---------- */
+const caps = { db: null, user: null, assets: null, tts: null, dictation: null, downloads: null };
+
+/* ---------- store: cloud (db) or this browser ---------- */
+const Store = {
+  mode: "loading", docs: {}, col: null, uid: null, pending: {}, inflight: {}, writing: {}, loadTimer: null, stale: false,
+  async init() {
+    const [db, user] = await Promise.all([use("db"), use("user")]);
+    caps.db = db; caps.user = user;
+    let uid = null;
+    if (db && user) { try { uid = await user.id(); } catch { uid = null; } }
+    if (db && uid) {
+      this.uid = uid; this.mode = "cloud";
+      this.col = db.collection("data/users/" + uid);
+      this.loadTimer = setTimeout(() => { this.stale = true; setMode(); toast("Can't reach your saved data yet. Changes will sync when it connects."); }, 10000);
+      this.col.onSnapshot(snap => {
+        if (!snap.metadata.fromCache) { clearTimeout(this.loadTimer); this.stale = false; }
+        this.loaded = true;
+        const next = {};
+        snap.docs.forEach(d => { if (d.exists) next[d.id] = d.data(); });
+        for (const k of Object.keys(this.pending)) { if (this.pending[k] === null) delete next[k]; else next[k] = this.pending[k]; }
+        for (const k of Object.keys(this.writing)) { if (k in this.pending) continue; if (this.writing[k] === null) delete next[k]; else next[k] = this.writing[k]; }
+        this.docs = next; setMode(); render();
+      }, err => { clearTimeout(this.loadTimer); toast("Saved data stopped syncing (" + err.code + "). Reload the page to reconnect."); this.stale = true; setMode(); });
+    } else {
+      this.mode = "local";
+      this.docs = lsGet(LS_KEY, {}) || {}; this.loaded = true;
+      setMode(); render();
+    }
+  },
+  get(k) { return this.docs[k]; },
+  list(prefix) { return Object.entries(this.docs).filter(([k]) => k.startsWith(prefix)).map(([k, v]) => Object.assign({ _key: k }, v)); },
+  write(k, data) {
+    const body = clone(data); delete body._key;
+    this.docs[k] = body;
+    if (this.mode !== "cloud") { lsSet(LS_KEY, this.docs); render(); return; }
+    this.pending[k] = body; render(); this._flush(k);
+  },
+  remove(k) {
+    delete this.docs[k];
+    if (this.mode !== "cloud") { lsSet(LS_KEY, this.docs); render(); return; }
+    this.pending[k] = null; render(); this._flush(k);
+  },
+  async _flush(k) {
+    if (this.inflight[k]) return;
+    this.inflight[k] = true;
+    while (k in this.pending) {
+      const d = this.pending[k]; delete this.pending[k]; this.writing[k] = d;
+      const ref = this.col.doc(k);
+      let tries = 0;
+      for (;;) {
+        try { if (d === null) await ref.delete(); else await ref.set(d); break; }
+        catch (e) {
+          const code = e && e.code;
+          if ((code === "unavailable" || !code) && tries++ < 1) { await new Promise(r => setTimeout(r, 600 + Math.random() * 900)); continue; }
+          if (code === "quota_exceeded") toast("Storage is full. Export a backup and delete old finished chains in Settings.");
+          else if (code === "invalid_argument") toast("This page can't save to your account here. Saving in this browser instead.");
+          else toast("Couldn't save a change (" + (code || "error") + ").");
+          if (code === "invalid_argument") { this.mode = "local"; lsSet(LS_KEY, this.docs); setMode(); }
+          break;
+        }
+      }
+    }
+    delete this.writing[k];
+    this.inflight[k] = false;
+  }
+};
+
+/* ---------- settings, pot, log docs ---------- */
+const DEFAULT_SETTINGS = { wearLimit: 0.5, voice: true, sound: true, voiceName: "buttery", twoJars: false, shareStats: true };
+/* ---------- anonymous usage stats (standalone copy only; off on claude.ai) ---------- */
+const STATS_ID = "__STATS_ID__", STATS_SRC = "https://cloud.umami.is/script.js";
+const statsOn = () => !window.claude && /^[0-9a-f-]{36}$/.test(STATS_ID) && settings().shareStats !== false;
+let statsLoaded = false;
+function statsInit() {
+  if (statsLoaded || !statsOn()) return; statsLoaded = true;
+  try { document.head.append(h("script", { defer: true, src: STATS_SRC, "data-website-id": STATS_ID, "data-do-not-track": "true" })); } catch {}
+}
+function track(name, data) {
+  if (!statsOn()) return; statsInit();
+  const send = (n) => { if (window.umami && typeof window.umami.track === "function") { try { window.umami.track(name, data || {}); } catch {} } else if (n < 10) setTimeout(() => send(n + 1), 1500); };
+  send(0);
+}
+const wfStats = wf => { const w = wf || {}; return { cleaner: w.cleaner || "", fluid: w.cleaner === "ultrasonic" ? (w.usol || "") : "", lube: w.lube || "", drip: w.lube === "drip" ? (w.drip || "") : "", race: !!w.race }; };
+const settings = () => Object.assign({}, DEFAULT_SETTINGS, Store.get("settings") || {});
+function saveSettings(p) { Store.write("settings", Object.assign(settings(), p)); }
+function pot() {
+  const p = Object.assign({ melt: null, readyAt: null, readyTemp: null, lastWaterAt: null, jars: {} }, clone(Store.get("pot")) || {});
+  for (const j of jarNames()) if (!p.jars[j]) p.jars[j] = { startedAt: 0 };
+  return p;
+}
+function savePot(p) { Store.write("pot", p); }
+function chains() { return Store.list("chain_"); }
+function logEntries() {
+  const out = [];
+  for (const d of Store.list("log_")) for (const e of (d.entries || [])) out.push(Object.assign({ _doc: d._key }, e));
+  return out.sort((a, b) => b.at - a.at);
+}
+function appendLog(e) {
+  const k = "log_" + fmtDate(e.at).slice(0, 7);
+  const d = clone(Store.get(k)) || { entries: [] };
+  d.entries.push(Object.assign({ id: rid() }, e));
+  Store.write(k, d);
+}
+function deleteLog(entry) {
+  const d = clone(Store.get(entry._doc)); if (!d) return;
+  d.entries = d.entries.filter(e => e.id !== entry.id);
+  Store.write(entry._doc, d);
+}
+
+/*<JARS>*/
+const jarNames = () => settings().twoJars ? ["POT 1", "POT 2"] : ["POT"];
+const dipJar = () => settings().twoJars ? "POT 1" : "POT";
+const jarLimit = () => settings().twoJars ? 30 : 20;
+function jarCount(name) {
+  const since = pot().jars[name]?.startedAt || 0;
+  let n = 0;
+  for (const c of chains()) {
+    const d = c.done || {}, v = c.vals || {};
+    if (d.zw_swish && !d.zw_swish.skipped && d.zw_swish.at >= since && v.jar === name) n++;
+    if (name === "POT 2" && d.zw_pot2 && !d.zw_pot2.skipped && d.zw_pot2.at >= since) n++;
+  }
+  return n;
+}
+/*</JARS>*/
+/*<CONTENT>*/
+/* ---------- procedure content: ZFC method, assembled from the rider's waxing method ---------- */
+const WF_DEFAULT = { cleaner: "jar", usol: "ufo", lube: "hot", drip: "stribeck", race: false };
+const wfNow = () => Object.assign({}, WF_DEFAULT, settings().wf || {});
+const WF_LABELS = {
+  cleaner: { jar: "Jar baths", ultrasonic: "Ultrasonic", clipon: "Clip-on cleaner, chain on", spray: "Spray degreaser and brush, chain on" },
+  usol: { ufo: "Stribeck Works Chain Cleaner & Wax Prep, UFO DT Clean, or Silca Chain Stripper", solvent: "mineral spirits", aqueous: "an ultrasonic cleaning solution" },
+  lube: { hot: "Hot wax", drip: "Drip" },
+  drip: { stribeck: "Stribeck Works Drip Wax mvp.1", ufo: "CeramicSpeed UFO Drip", ss: "Silca Super Secret Drip", emul: "a wax emulsion (Smoove, Squirt, Tru-Tension Tungsten All Weather)", other: "another drip wax" }
+};
+const DRIP_SHORT = { stribeck: "Stribeck Works Drip Wax", ufo: "UFO Drip", ss: "Silca SS drip", emul: "wax emulsion drip", other: "another drip wax" };
+function wfSummary(wf) {
+  const US_SHORT = { ufo: "Ultrasonic - Stribeck Works Chain Cleaner", solvent: "Ultrasonic - mineral spirits", aqueous: "Ultrasonic - cleaning solution" };
+  const clean = wf.cleaner === "ultrasonic" ? US_SHORT[wf.usol] : WF_LABELS.cleaner[wf.cleaner];
+  const lube = wf.lube === "hot" ? "Hot wax" : "Drip: " + DRIP_SHORT[wf.drip];
+  return { clean, lube, race: wf.race ? "Race chain extras on" : "" };
+}
+const CFG = {
+  distFull: "km since last wax", showWear: false, twoLabel: "Two-pot system (POT 1 + POT 2)",
+  topupWarnAt: 3, topupResetAt: 5,
+  topupHint: " In harsh conditions, ZFC suggests no more than 3 to 5 re-lubes over hot wax before a re-wax or a boiling-water reset.",
+  topupHow: "Over hot wax, use Stribeck Works Drip Wax or another hot-melt compatible drip wax. Drip waxes need at least overnight to set in dry conditions.",
+  bulkDone: true, singleColumn: true, rewaxNote: c => rewaxNote(c), listTitle: "My chains", listEmpty: "", rewax: c => rewaxChain(c),
+  detailEmpty: ["Your selected chain's status shows up here", "Every chain gets tailored instructions, with interactive timers that let you know when they finish. Waxing steps are logged as you go."], readyLabel: "It's hot: ready",
+  doneNote: c => { const w = Object.assign({}, WF_DEFAULT, c.wf || {}); return w.lube === "hot" ? " A brief break-in period is normal after hot waxing: the chain feels stiff, and shifting can be slower, for the first few minutes of riding." : ""; },
+  tempLo: 70, tempHi: 100, roundAlert: "round {n} done.",
+  timeLine: p => p.time, jarWord: "Wax: ",
+  emptyHint: "No chains yet. Tap + New chain to start.",
+  needsSetup: () => !settings().setupDone,
+  runSetup: () => setupWizard(false),
+  testAlert: "Chain number 1: soak done.", stepsTitle: "Tailored instructions", photoQuiet: true, resetLink: true,
+  showPot: active => wfNow().lube === "hot" || active.some(c => (c.wf || {}).lube === "hot"),
+  newChain: () => newChainZ(),
+  estimateTotal: c => stepsFor(Object.assign({}, c, { vals: Object.assign({ brand: "shimano", age: "ok", reset: "normal", ride: "dry", potstate: "cold", finish: "refit" }, c.vals || {}) })).length,
+  rowExtra: c => { const w = Object.assign({}, WF_DEFAULT, c.wf || {}); return w.lube === "hot" ? "Hot wax" : DRIP_SHORT[w.drip]; },
+  eventFor: c => {
+    const w = Object.assign({}, WF_DEFAULT, c.wf || {}), v = c.vals || {};
+    if (w.lube === "hot") return c.path === "new" ? "First wax, new chain" : c.path === "used" ? "First wax, oil-lubricated chain" : (v.reset === "medium" || v.reset === "ultimate" ? "Race reset and re-wax" : "Re-wax");
+    return c.path === "new" ? "First drip coats, new chain" : c.path === "used" ? "First drip coats, oil-lubricated chain" : (v.reset === "medium" || v.reset === "ultimate" ? "Race reset and drip" : "Drip top-up");
+  }
+};
+const BRAND_BATHS = { shimano: [2, "2"], campy: [3, "3"], sram: [4, "4 to 5"], kmc: [2, "2"] };
+const DRIP_COATS = { stribeck: [2, 43200], ufo: [2, 43200], ss: [3, 86400], emul: [2, 43200], other: [2, 43200] };
+const STEP_LIB = {
+  z_shift: { t: "Shift to the small chainring and the smallest cog", d: "That takes tension off the chain, so it doesn't spring apart when you open the link." },
+  z_open: { t: "Pop open the master link and keep it somewhere safe", d: "With master link pliers: insert them and squeeze, and the link pops open. Ordinary pliers can squeeze it too." },
+  z_swisher: { t: "Thread the chain onto the swisher", d: "A coat hanger bent into a U shape works." },
+  z_clip: { t: "Paper clip through the last link", d: "So it can hang off a nail or screw to set, and so a roller can't come out of the end link while you swish." },
+
+  zn_brand: { t: "Which chain?", type: "choice", field: "brand", d: "The brand sets how many mineral spirits baths it needs: SRAM's factory grease takes extra rounds.", opts: [["shimano", "Shimano or YBN"], ["campy", "Campagnolo"], ["sram", "SRAM"], ["kmc", "KMC"]] },
+  zn_soak: { t: "Soak in mineral spirits for 10 to 15 minutes", type: "timer", dur: 600, alert: "soak time is up. Shake it vigorously for 30 seconds.", d: "In a closed container, about 200 ml per chain. Mineral spirits rather than degreaser: it cuts factory grease better and leaves less film. Never gasoline or diesel, which leave a heavy film." },
+  zn_shake: { t: "Shake vigorously for about 30 seconds", type: "timer", dur: 30, alert: "shake done. On to the 2-minute baths." },
+  zn_turps: { t: "Agitated mineral spirits baths, 2 minutes each", type: "rounds", field: "turps", unit2: "bath", dur: 120, min: 1, doneLabel: "Done", roundAlert: "mineral spirits bath {n} done.", d: "Shimano and YBN: 2 baths. Campagnolo usually needs one extra, SRAM usually 2 to 3 extra, because its factory grease is stubborn." },
+  zn_meths: { t: "Two agitated denatured alcohol baths", type: "rounds", field: "meths", unit2: "bath", target: 2, min: 2, doneLabel: "Done", d: "Denatured alcohol is basically pure alcohol, and it makes sure no film is left behind from cleaning." },
+  z_dry: { t: "Dry the chain", d: "Wipe it with a clean cloth, then let the alcohol evaporate for a few minutes." },
+  z_dry2: { t: "Dry it again" },
+
+  zo_age: { t: "How far has it done?", type: "choice", field: "age", d: "Past about 1,000 to 1,500 km of road use, cleaning takes a lot of solvent and the chain's low-friction coating is already compromised. A 2,500 km chain is often not worth it: stay on drip lube and replace it early, or start with a new chain.", opts: [["ok", "Under about 1,000 to 1,500 km: clean it"], ["old", "More than that: not worth cleaning (finish here)", true, "Not cleaned: past about 1,500 km"]] },
+  zo_turps: { t: "Agitated mineral spirits baths until it runs clear", type: "rounds", field: "turps", unit2: "bath", target: 10, targetText: "10 to 15", min: 1, doneLabel: "Runs clear: done", d: "No soak needed. 200 to 300 ml per bath, agitated, until the mineral spirits come out basically as they went in. Expect about 10 to 15 baths." },
+  zo_meths: { t: "Two agitated denatured alcohol baths, 2 minutes each", d: "Denatured alcohol is basically pure alcohol, and it makes sure no film is left behind from cleaning.", type: "rounds", field: "meths", unit2: "bath", dur: 120, target: 2, min: 2, doneLabel: "Done", roundAlert: "denatured alcohol bath {n} done." },
+  zo_bulk: { t: "Heavy lifting first: agitated mineral spirits baths in a container", type: "rounds", field: "bulk", unit2: "bath", targetText: "until it's coming out fairly clean", target: 5, min: 1, doneLabel: "Fairly clean: on to the ultrasonic", d: "ZFC uses the ultrasonic for the final rounds only. Start in it and the solvent goes black within seconds: after that, dirty fluid is doing the cleaning." },
+
+  zc_fit: { t: "Fit the new chain to the bike", d: "Size it if it needs it, and close the master link, checking that both sides lock. The factory grease comes off on the bike." },
+  zc_fill: { t: "Clip the cleaner onto the lower run and fill it", warn: "Keep solvent off disc rotors, pads, and rim braking surfaces.", d: "Fill it with Stribeck Works Chain Cleaner & Wax Prep for best results (ZFC uses UFO DT Clean). Clip-on cleaners reduce dripping onto the floor and the brakes." },
+  zc_runs: { t: "Crank it through, then empty and refill: repeat", type: "rounds", field: "clip", unit2: "bath", target: 6, targetText: "many: the reservoir is small", min: 2, doneLabel: "Fluid stays fairly clean: done", warn: "An on-bike clean leaves some oil in the rollers: it's easier, but not as thorough as cleaning with the chain off.", d: "The small reservoir gets dirty quickly, so it takes many baths. Keep going until the fluid stays fairly clean." },
+  zc_rinse: { t: "Rinse with an alcohol spray, or hot water", d: "Denatured alcohol or isopropyl, so no film is left behind." },
+  zc_dry: { t: "Wipe it dry, then let it air dry", d: "Backpedal the chain through a clean, dry cloth. Alcohol evaporates in a few minutes; after a water rinse, give it longer. The chain should be fully dry before the wax goes on." },
+
+  zp_spray: { t: "Spray degreaser onto the chain, on the bike", warn: "Keep degreaser off disc rotors, pads, and rim braking surfaces.", d: "Spray it on as you backpedal, covering as much of the chain as you can reach. An eco-friendly degreaser if your budget allows." },
+  zp_soak: { t: "Let it soak for 5 minutes", type: "timer", dur: 300, alert: "soak time is up. Scrub it." },
+  zp_brush: { t: "Scrub with a brush while backpedaling; spray and scrub again", type: "rounds", field: "spray", unit2: "round", target: 3, targetText: "several", min: 1, doneLabel: "Done", warn: "This is the least effective cleaning method: plenty of oil stays in the rollers. Over time it's still better than staying on oil-based lubricants, but expect the wax to wear off faster at first.", d: "Work the brush over the rollers, plates, and inside the links, then spray and scrub again until the brush and the chain come away fairly clean." },
+  zp_rinse: { t: "Rinse with an alcohol spray, or hot water", d: "Denatured alcohol or isopropyl, so no film is left behind." },
+  zp_dry: { t: "Wipe it dry, then let it air dry", d: "Backpedal the chain through a clean, dry cloth. Alcohol evaporates in a few minutes; after a water rinse, give it longer. The chain should be fully dry before the wax goes on." },
+
+  zs_fill: { t: "Ultrasonic filled to its fill line", d: "Below the line the waves don't travel properly. Aim for about 30 to 50 W of real ultrasonic power per liter; a 2 L unit typically holds 1 L. A chain in a container surrounded by water cuts the power a lot, to near zero. To check yours, hold a strip of kitchen foil in the running tank for about 30 seconds: it should come out evenly pitted." },
+  zs_degas: { t: "Degas the solution for 10 minutes", type: "timer", dur: 600, alert: "degassing done. Put the chain in.", d: "Dissolved air soaks up ultrasonic energy. Degas fresh solution before the chain goes in, or the cleaning takes much longer." },
+  zs_run: { t: "Chain in, lifted off the tank floor, for 10 minutes", type: "rounds", field: "usr", unit2: "round", dur: 600, target: 1, min: 1, doneLabel: "Clean: done", roundAlert: "ultrasonic round {n} done.", warn: "Keep it off the bottom: there's much less cavitation there, and resting on it can damage the transducers.", d: "With UFO DT Clean or Silca Chain Stripper, ZFC finds one 10-minute run after degassing is all a new chain needs, and Stribeck Works Chain Cleaner & Wax Prep is designed to do the same. A second bath may be worth it, depending on the solution." },
+  zs_srun: { t: "Solvent rounds of 20 to 30 minutes", type: "rounds", field: "usr", unit2: "round", dur: 1500, target: 2, targetText: "several", min: 1, doneLabel: "Clean: done", roundAlert: "ultrasonic round {n} done.", warn: "Outdoors only: flammable vapor and unshielded electronics. Official US guidance says not to use solvents in an ultrasonic at all, so this is at your own risk.", d: "Solvents have poor cavitation, so they need long runs, and usually several rounds. Keep the chain off the tank floor." },
+  zs_arun: { t: "Ultrasonic solution rounds, heated to about 60 to 70 °C", type: "rounds", field: "usr", unit2: "round", dur: 600, target: 1, min: 1, doneLabel: "Clean: done", roundAlert: "ultrasonic round {n} done.", d: "Most ultrasonic solutions work best at about 60 to 70 °C, so this needs a heated ultrasonic. Keep the chain off the tank floor." },
+  zs_run20: { t: "Clean for about 20 minutes, off the tank floor", type: "rounds", field: "usr", unit2: "round", dur: 1200, target: 1, min: 1, doneLabel: "Clean: done", roundAlert: "ultrasonic round {n} done." },
+  zs_boil: { t: "Rinse with boiling water (not alcohol), then dry" },
+  zs_boilclear: { t: "Boiling-water rinses until the water goes from white to clear" },
+  zs_hot: { t: "Rinse thoroughly with hot water" },
+  zs_water: { t: "Rinse with water" },
+  zs_alc: { t: "Denatured alcohol rounds in the ultrasonic, 10 minutes each", type: "rounds", field: "alc", unit2: "round", dur: 600, target: 2, min: 1, doneLabel: "Done", roundAlert: "alcohol round {n} done.", warn: "After solvent or a degreaser, at least one alcohol round is a must, so no film is left.", d: "Degas the alcohol for 10 minutes first, then run the chain for 10." },
+  zs_alcbath: { t: "Alcohol bath: denatured alcohol or isopropyl", d: "In a container or the ultrasonic. It makes sure no film is left before the next step." },
+  zs_runw: { t: "10 minutes in the ultrasonic with UFO DT Clean", type: "timer", dur: 600, alert: "ultrasonic round done. Rinse with hot water.", warn: "Silca Chain Stripper doesn't work on wax. Use UFO DT Clean, or another wax-capable ultrasonic solution.", d: "No ultrasonic? A container soak for 10 minutes, then 2 minutes of shaking. Degas first." },
+  zs_alcopt: { t: "Used an ultrasonic solution? Alcohol bath, then dry", opt: true },
+
+  zrs_level: { t: "Normal re-wax, or a race-chain reset?", type: "choice", field: "reset", opts: [["normal", "Normal: clean only after wet or dirty rides"], ["medium", "Race reset, medium: boiling water and alcohol"], ["ultimate", "Race reset, ultimate: UFO DT Clean in the ultrasonic"]], d: "Training chains don't need a reset between re-waxes. The resets are ZFC's re-optimization for dedicated race chains." },
+  zd_choice: { t: "How was the last ride?", type: "choice", field: "ride", opts: [["dry", "Dry road", false, null, "No cleaning needed"], ["wet", "Wet or muddy", false, null, "Microfiber towel chain wipedown, or boiling-water rinse"], ["dust", "Dusty off-road", false, null, "Optional microfiber cloth wipedown"]] },
+  zb_boil: { t: "Boiling-water rinse: 3 or 4 rounds of about 30 seconds", opt: true, type: "rounds", field: "boil", unit2: "round", dur: 30, target: 3, targetText: "3 or 4", min: 3, doneLabel: "Done", roundAlert: "boiling-water round {n} done.", warn: "Open container only: shaking it in a closed one builds steam pressure.", d: "Swish it on the swisher in an open container of boiling water. Not needed after dry rides or a light spray." },
+  zb_dry: { t: "Shake off the water and wipe the chain dry", opt: true, d: "The chain comes out hot, so whatever is left evaporates in a minute or two." },
+  zd_wipe: { t: "Optional: wipe the chain down with a microfiber cloth", opt: true, d: "ZFC dampens the cloth with denatured alcohol or isopropyl for off-road dust." },
+  zd_wipewet: { t: "Wipe the chain down with a microfiber towel", d: "For a lightly wet ride, this is enough. For a really wet or muddy one, do the boiling-water rinse next." },
+  zb_boilon: { t: "Optional: boiling-water rinse, for a really wet or muddy ride", opt: true, warn: "Open container only: shaking it in a closed one builds steam pressure.", d: "Take the chain off, swish it on the swisher in an open container of boiling water for 3 or 4 rounds of about 30 seconds, wipe it dry and let it air dry, then refit it and check both sides of the master link." },
+  zd_wipeon: { t: "Wipe the chain clean and dry on the bike", d: "A microfiber cloth. Dusty off-road: dampen it with denatured alcohol or isopropyl." },
+
+  zw_how: { t: "Into the pot", type: "choice", field: "potstate", opts: [["cold", "Wax is solid: chain on top, slow cooker on low, lid off"], ["hot", "Wax is already melted: chain in to heat up"]], d: "It's best to let the chain melt into the wax: it heats up with the wax, and the wax on the chain melts into the pot, so when you come back you can start swishing." },
+  zw_melt: { t: "Come back in about an hour: wax melted, chain hot", type: "potcheck", d: "Or whenever suits after about an hour. By then the wax is all melted and the chain has heated up with it. Tap Pot switched on when you turn the slow cooker on, and Chain Bench alerts you at the one-hour mark." },
+  zw_heat: { t: "Leave it in the melted wax for 5 minutes", type: "timer", dur: 300, alert: "heat-up done. Swish it.", d: "So the chain heats up fully." },
+  zw_swish: { t: "Swish it fairly vigorously, about 20 to 30 seconds", type: "timer", dur: 30, effect: "dip", alert: "swish time is up. Lift it out." },
+  zw_drip: { t: "Lift it out; hang it above the pot about 15 seconds to drip" },
+  zw_rollers: { t: "Check the rollers are all in place", d: "Rare, but a hot chain can lose a roller from the end link. If one is missing, find it in the pot and pop it back in, wearing rubber gloves or using a magnet. A paper clip through the chain ends prevents it." },
+  zw_pot2: { t: "Repeat the swish in pot 2", type: "timer", dur: 30, alert: "pot 2 swish done. Lift it out." },
+  zt_hang: { t: "Hang it to set, about 15 minutes", type: "timer", dur: 900, alert: "the wax has set. Break the bond.", d: "Some wax drips off, so put a mat down over any floor you care about. Once set it's very stiff and solid. You can refit it now, or leave it hanging and refit it before your next ride: that takes about 2 minutes." },
+  zt_break: { t: "Break the wax bond on each link", d: "By hand, over the handle of a tool chest, standing over the bike and pulling the chain up around the cassette, or with a dowel or plastic tubing. Easy on warm days, a bit harder if it set on a cold day." },
+
+  zr_choice: { t: "Refit it now, or keep it as a spare?", type: "choice", field: "finish", opts: [["refit", "Refit it now"], ["store", "Keep it as a spare (finish here)", true]] },
+  zr_link: { t: "Refit and reconnect the master link", d: "Push the pins into the wider part of the locking channel, then pull them into the narrow part: connect pliers make it easy. Without pliers: set the pins, spin the back wheel backward to bring the link to the top, then give the pedal a sharp tap forward. That way raises the risk of only one side locking." },
+  zr_check: { t: "Check both sides of the master link are locked", warn: "On certain master link brands, one side can lock while the other misses, and the link will fail under pedalling load." },
+  zr_run: { t: "Pedal 30 seconds in the small ring and smallest cog", type: "timer", dur: 30, alert: "break-in done.", d: "Breaks the wax in and flings off excess dried wax. The chain feels stiff at first, and shifting can be slower for a few minutes. First ride: a few minutes in the small ring and small cogs (aim for 5)." },
+
+  zx_run: { t: "Race chain: wax break-in run, 20 to 30 minutes", type: "timer", dur: 1800, alert: "break-in run done.", d: "An easy trainer ride, about 150 to 250 W, varying the chain line and using the small ring and small cogs for full articulation. 30 to 45 minutes of riding is the sweet spot for a fresh wax." },
+  zx_powder: { t: "Race chain: Molten Speed Wax race powder", opt: true, warn: "Wear a mask and gloves, and keep the powder off brake discs and rim braking surfaces.", d: "After at least 20 minutes of running in. Brush it onto the top and bottom of the chain over a tray. Even better: ride another 10 to 20 minutes and reapply. Handle the chain with gloves afterward. Transport the bike chain-side down, with something underneath that can get stained." },
+
+  zd_imm: { t: "Immersive first application: soak and shake in a 500 ml screw-top container", opt: true, d: "With the chain off. Then wipe the outside thoroughly before refitting." },
+  zd_set: { t: "Let it set overnight, about 12 hours, then ride", type: "timer", dur: 43200, autoDone: true, warn: "Start the timer and you're done here: when it ends, the bench marks this chain done for you.", d: "Drip waxes need at least overnight to set in dry conditions." },
+  zd_coats: { t: "Apply two coats, back to back", d: "Apply on the bike in the small ring and small cog for full articulation, then the big ring and big cog to separate the parts so it reaches the pins. Wipe all the excess off the outside with a microfiber cloth: lube belongs inside the chain, and outside it attracts contamination. Then start the set timer." }
+};
+/* ---------- Park Tool how-to videos, shown on the steps they coach ---------- */
+const PT = {
+  replace: ["VdUQKVMPF5I", "How to Replace a Chain on a Bike: Sizing & Installation", "8:50"],
+  size: ["O0YibMDWBAw", "How to Size a Bicycle Chain", "8:10"],
+  mlp: ["xRPKL4qTT3U", "Master Link Pliers: opening and closing a master link", "0:47"],
+  route: ["vDXrTrdPFoQ", "Easy Chain Routing (Tech Tuesday #18)", "1:25"],
+  wear: ["gXd-3UnqoaM", "When to Replace a Chain on a Bicycle", "4:23"],
+  checker: ["EJfTulNH4sk", "How to Use the CC-3.2 and CC-2 Chain Checkers", "3:02"],
+  cleaner: ["MuwS_nSevy4", "How To Clean and Lube a Bicycle Chain with a Chain Cleaner", "4:21"],
+  wash: ["B2sKhSDrugE", "How to Wash a Bike (includes degreasing the drivetrain)", "16:41"],
+  guide: ["vSLnA14hKkI", "The Park Tool Guide To Chains", "2:06"]
+};
+const VIDEOS = {
+  z_open: { v: ["mlp"] },
+  zo_age: { v: ["wear", "checker"], n: "Not sure how far it's done? A chain checker tells you how worn it is." },
+  zc_fit: { v: ["replace", "size"] },
+  zc_fill: { v: ["cleaner"], n: "Watch for the cleaning. Park Tool finishes with an oil lube; here, wax replaces it." },
+  zp_spray: { v: ["wash"], n: "The drivetrain section covers degreasing and scrubbing the chain on the bike." },
+  zr_link: { v: ["replace", "mlp", "route"], n: "Refitting a chain you took off: the routing video shows the path through the rear derailleur." },
+  zd_coats: { v: ["cleaner"], n: "The lube part near the end shows the same drip-on, backpedal, and wipe technique. Park Tool uses an oil lube; use your drip wax." }
+};
+function videoLinks(k) {
+  const e = VIDEOS[k]; if (!e) return null;
+  return h("div", { class: "vids", "aria-label": "Park Tool videos" },
+    e.v.map(id => { const [yt, title, len] = PT[id]; return h("a", { href: "https://www.youtube.com/watch?v=" + yt, target: "_blank", rel: "noopener" }, h("span", { class: "vp", "aria-hidden": "true" }, "▶"), h("span", null, h("span", { class: "vt" }, "Park Tool: " + title), " ", h("span", { class: "vl" }, len))); }),
+    e.n ? h("div", { class: "vn" }, e.n) : null);
+}
+const PATHS = {
+  new: { name: "New chain", sub: "Removing factory grease before its first waxing", time: "", event: "First wax, new chain" },
+  used: { name: "Oil-lubricated chain", sub: "Has been running on an oil-based lubricant", time: "", event: "First wax, oil-lubricated chain" },
+  waxed: { name: "Waxed chain", sub: "Including Stribeck Works pre-waxed chains or any chain already using any Stribeck Works lubricant", time: "", event: "Re-wax" }
+};
+function stepsFor(c) {
+  const wf = Object.assign({}, WF_DEFAULT, c.wf || {}), v = c.vals || {}, L = [];
+  const add = (sec, keys) => keys.forEach(k => L.push(Object.assign({ k, sec, type: "check" }, STEP_LIB[k])));
+  const stop = () => { L.pending = true; return L; };
+  const P = c.path, hot = wf.lube === "hot", clip = wf.cleaner === "clipon", spray = wf.cleaner === "spray", onbike = clip || spray, us = wf.cleaner === "ultrasonic";
+  let off = false, onSwisher = false;
+  const takeOff = sec => { if (!off) { add(sec, ["z_shift", "z_open"]); off = true; } };
+  const swisher = sec => { if (!onSwisher) { add(sec, ["z_swisher", "z_clip"]); onSwisher = true; } };
+  // 1. Clean
+  if (P === "new") {
+    add("Clean", ["zn_brand"]);
+    if (!v.brand) return stop();
+    const b = L[L.length - 1];
+    if (v.brand === "kmc") b.warn = "ZFC doesn't currently recommend KMC chains for waxing or wax-based lubes: their coatings tend to repel wax, so treatments wear off fast and the chains feel and sound dry very quickly.";
+    if (clip) add("Clean", ["zc_fit", "zc_fill", "zc_runs", "zc_rinse", "zc_dry"]);
+    else if (spray) add("Clean", ["zc_fit", "zp_spray", "zp_soak", "zp_brush", "zp_rinse", "zp_dry"]);
+    else {
+      off = true;
+      if (us) {
+        if (wf.usol === "solvent") add("Clean", ["zs_fill", "zs_degas", "zs_srun", "zs_alc", "z_dry"]);
+        else if (wf.usol === "aqueous") add("Clean", ["zs_fill", "zs_degas", "zs_arun", "zs_water", "z_dry", "zs_alcbath", "z_dry2"]);
+        else add("Clean", ["zs_fill", "zs_degas", "zs_run", "zs_boil"]);
+      } else {
+        add("Clean", ["zn_soak", "zn_shake", "zn_turps", "zn_meths", "z_dry"]);
+        const t = L.find(s => s.k === "zn_turps"), bb = BRAND_BATHS[v.brand] || BRAND_BATHS.shimano;
+        t.target = bb[0]; t.targetText = bb[1]; t.min = 2;
+      }
+    }
+  }
+  if (P === "used") {
+    add("Check", ["zo_age"]);
+    if (!v.age) return stop();
+    if (v.age === "old") return L;
+    if (clip) { add("Clean", ["zc_fill", "zc_runs", "zc_rinse", "zc_dry"]); L.find(s => s.k === "zc_runs").target = 10; }
+    else if (spray) { add("Clean", ["zp_spray", "zp_soak", "zp_brush", "zp_rinse", "zp_dry"]); L.find(s => s.k === "zp_brush").target = 5; }
+    else {
+      takeOff("Remove");
+      if (us) {
+        add("Clean", ["zo_bulk", "zs_fill", "zs_degas"]);
+        if (wf.usol === "solvent") add("Clean", ["zs_srun"]);
+        else if (wf.usol === "aqueous") add("Clean", ["zs_arun", "zs_water"]);
+        else add("Clean", ["zs_run20", "zs_boilclear"]);
+        add("Clean", ["zs_alc", "z_dry"]);
+      } else add("Clean", ["zo_turps", "zo_meths", "z_dry"]);
+    }
+  }
+  if (P === "waxed") {
+    if (us) {
+      add("Clean", ["zrs_level"]);
+      if (!v.reset) return stop();
+    }
+    const reset = us ? v.reset : "normal";
+    if (reset === "medium" || reset === "ultimate") {
+      takeOff("Remove"); swisher("Remove");
+      add("Clean", ["zb_boil", "zb_dry"]);
+      for (const k of ["zb_boil", "zb_dry"]) L.find(s => s.k === k).opt = false;
+      if (reset === "medium") add("Clean", ["zs_alcbath", "z_dry"]);
+      else add("Clean", ["zs_fill", "zs_degas", "zs_runw", "zs_hot", "z_dry", "zs_alcopt"]);
+    } else {
+      add("Clean", ["zd_choice"]);
+      if (!v.ride) return stop();
+      if (v.ride === "wet") { if (hot) { takeOff("Remove"); swisher("Remove"); add("Clean", ["zd_wipewet", "zb_boil", "zb_dry"]); } else add("Clean", ["zd_wipewet", "zb_boilon"]); }
+      else if (v.ride === "dust") add("Clean", ["zd_wipe"]);
+      else if (!hot) add("Clean", ["zd_wipeon"]);
+    }
+  }
+  // 2. Lube
+  if (hot) {
+    const before = L.length;
+    takeOff("Remove");
+    if (onbike && P !== "waxed" && L.length > before) L[before].warn = "This chain was cleaned on the bike, so some oil may be left in the rollers, and it will end up in the pot. ZFC: wax contamination is a bigger problem than a less effective drip.";
+    swisher("Prep");
+    add("Wax", ["zw_how"]);
+    if (!v.potstate) return stop();
+    add("Wax", [v.potstate === "cold" ? "zw_melt" : "zw_heat"]);
+    add("Wax", settings().twoJars ? ["zw_swish", "zw_drip", "zw_rollers", "zw_pot2"] : ["zw_swish", "zw_drip", "zw_rollers"]);
+    if (wf.race) L.find(s => s.k === "zw_how").d += " Race chain: use your dedicated race wax pot.";
+    add("Set", ["zt_hang", "zt_break"]);
+    add("Refit", ["zr_choice"]);
+    if (!v.finish) return stop();
+    if (v.finish === "refit") {
+      add("Refit", ["zr_link", "zr_check", "zr_run"]);
+      if (wf.race) add("Race prep", ["zx_run", "zx_powder"]);
+    }
+  } else {
+    if (off) {
+      if (wf.drip === "emul" || wf.drip === "ss" || wf.drip === "other") {
+        add("Immerse", ["zd_imm"]);
+        const im = L[L.length - 1];
+        if (wf.drip === "emul") { im.d = "ZFC strongly recommends this for wax emulsion lubes, especially on race chains: double-blind testing found they don't get enough lube to the pins when applied the maker's way. " + im.d; if (wf.race) im.opt = false; }
+        else if (wf.drip === "ss") im.d = "Silca Super Secret Drip has no penetration issues, but a soak and shake gets more lubricant in. " + im.d;
+        else { im.t = "Optional immersive first application: soak and shake in a 500 ml screw-top container"; im.d = "For Silca Super Secret Drip or a wax emulsion such as Smoove, Squirt, or Tru-Tension Tungsten All Weather, which ZFC strongly recommends applying this way first. Never for UFO Drip. " + im.d; }
+      }
+      add("Refit", ["zr_link", "zr_check"]);
+    }
+    add("Drip", ["zd_coats", "zd_set"]);
+    const co = L[L.length - 2], se = L[L.length - 1];
+    if (wf.drip === "ss") { se.dur = 86400; se.t = "Let it set a full 24 hours, then ride"; }
+    if (P === "waxed") co.t = "Top-up: apply two coats, back to back";
+    if (wf.drip === "ufo") co.warn = "Never apply CeramicSpeed UFO Drip by immersion: air exposure makes it too thick for later applications.";
+    if (wf.drip === "stribeck") co.d = "Shake the bottle well. One drop on each roller, on the inside of the lower run, while turning the cranks backward: one lap is one coat. Do the second lap straight after the first. Wipe the outside or leave it, since what matters is inside the joints.";
+    if (wf.drip === "other") co.d += " Follow Stribeck's (or the manufacturer's) instructions where they differ.";
+    if (onbike && P !== "waxed") co.d += " After an on-bike clean, top up more often for the first few weeks: some oil is still working its way out, so the wax won't last as long at first.";
+    if (P === "waxed" && wf.drip === "emul") co.warn = "Smoove and Squirt use a different wax base from hot wax. Wipe off the excess, let it set, and ride until it feels dry before re-waxing; don't re-wax over them many times without cleaning.";
+  }
+  return L;
+}
+const curIndex = (c, L) => L.findIndex(s => !(c.done || {})[s.k]);
+function isComplete(c, L) { return !L.pending && L.every(s => (c.done || {})[s.k]); }
+
+/* ---------- setup questionnaire ---------- */
+function choiceGroup(name, opts, value, onPick) {
+  const g = h("div", { class: "paths", role: "radiogroup", "aria-label": name });
+  for (const [val, title, sub, disabledWhy] of opts) {
+    g.append(h("button", { class: "pathopt", type: "button", role: "radio", "aria-checked": String(value === val), "aria-pressed": String(value === val), onclick: () => onPick(val) }, h("b", null, title), sub ? h("div", { class: "small muted" }, sub) : null, disabledWhy && value === val ? h("div", { class: "small", style: "color:var(--warn);font-weight:600;margin-top:4px" }, disabledWhy) : null));
+  }
+  return g;
+}
+function setupWizard(changeMode) {
+  const welcome = !changeMode && !settings().setupDone;
+  const first = !settings().setupDone && !chains().length;
+  const st = Object.assign({ path: chains().some(c => c.status === "done") ? "waxed" : "new" }, wfNow(), settings().setupDone ? {} : { cleaner: null, lube: null, path: null });
+  const stepList = () => (changeMode ? ["cleaner", "lube"] : ["path", "cleaner", "lube"]).concat(st.lube === "drip" ? [] : ["race"]);
+  st.racePicked = !!changeMode;
+  if (!["stribeck", "other"].includes(st.drip)) st.drip = ["ufo", "ss", "emul"].includes(st.drip) ? "other" : null;
+  const finishSetup = () => {
+    const wf = { cleaner: st.cleaner, usol: st.usol, lube: st.lube, drip: st.drip, race: st.lube === "hot" && !!st.race };
+    saveSettings({ wf, setupDone: true });
+    track(changeMode ? "method_changed" : "setup_done", Object.assign({ start: changeMode ? "" : st.path }, wfStats(wf)));
+    if (!changeMode && first) {
+      const key = "chain_" + rid(), now = Date.now();
+      Store.write(key, { label: "Chain #1", path: st.path, wf, status: "active", createdAt: now, updatedAt: now, done: {}, vals: {}, timer: null, waxBy: null, photos: [], notes: [], meta: {} });
+      ui.sel = key; saveUI();
+    }
+    closeModal(); render();
+    toast(changeMode ? "Waxing method updated. Chains already on the bench keep the method they started with." : "Your bench is ready. Chain #1 is on it.");
+  };
+  let i = 0;
+  const draw = () => openModal(m => {
+    const steps = stepList(), key = steps[i], out = [];
+    out.push(h("div", { class: "small muted", style: "letter-spacing:.12em;text-transform:uppercase;font-weight:700" }, (changeMode ? "Change waxing method" : "Set up your bench") + ` · ${i + 1} of ${steps.length}`));
+    const next = () => { i++; draw(); };
+    const pick = (field, val, auto = true) => { st[field] = val; if (auto) next(); else draw(); };
+    if (key === "path") {
+      out.push(h("h2", null, "What are you starting with?"));
+      out.push(choiceGroup("Chain", [
+        ["new", "A brand-new chain", "Still in its factory grease"],
+        ["used", "An oil-lubricated chain", "Use this method when you're switching to a wax-based lubricant for the first time"],
+        ["waxed", "An already waxed chain (the easiest method)", "Including a pre-waxed chain from Stribeck Works"]], st.path, v => pick("path", v)));
+    }
+    if (key === "cleaner") {
+      out.push(h("h2", null, "How will you clean your chain(s)?"));
+      const wx = st.path === "waxed";
+      out.push(choiceGroup("Cleaner", [
+        ["jar", "Jar or container baths", wx ? "Boiling-water rinses after wet rides; a waxed chain usually needs no cleaning at all" : "ZFC's own method: agitated solvent baths in a closed container"],
+        ["ultrasonic", "An ultrasonic cleaner", wx ? "Adds ZFC's medium and ultimate race-chain resets" : "Not needed for a first clean, but a slight edge if used properly: it shifts tiny metal particles a container won't"],
+        ["clipon", "A clip-on, on-bike chain cleaner", "The chain stays on the bike. Easiest, but it leaves some oil in the rollers, decreasing effectiveness. For best results here, use Stribeck Works Chain Cleaner & Wax Prep in your cleaner. Top up the wax often at first."],
+        ["spray", "A spray-on degreaser and a brush", "The chain stays on the bike. The least effective method, but still better over time than continuing to use oil-based lubricants. Top up the wax often at first. Stribeck Works Chain Cleaner & Wax Prep works well here too."]], st.cleaner, v => { st.cleaner = v; if (v === "clipon" || v === "spray") st.lube = "drip"; if (v === "ultrasonic") draw(); else next(); }));
+      if (st.cleaner === "ultrasonic") {
+        out.push(h("h3", { style: "font-size:18px;margin-top:6px" }, "What goes in the ultrasonic?"));
+        out.push(choiceGroup("Ultrasonic fluid", [
+          ["ufo", "Stribeck Works Chain Cleaner & Wax Prep", "or UFO DT Clean / Silca Chain Stripper"],
+          ["solvent", "Mineral spirits", "a.k.a. mineral turps or white spirits. Poor cavitation: 20 to 30 minute rounds, outdoors only, alcohol rounds to finish"],
+          ["aqueous", "An ultrasonic cleaning solution", "Needs a heated ultrasonic, about 60 to 70 °C, then an alcohol bath"]], st.usol, v => pick("usol", v)));
+      }
+    }
+    if (key === "lube") {
+      out.push(h("h2", null, "Hot wax or drip?"));
+      out.push(choiceGroup("Lube", [
+        ["hot", "Hot wax", "Slow cooker, swish, hang to set. The chain comes off the bike.", (st.cleaner === "clipon" || st.cleaner === "spray") && st.path !== "waxed" ? "After an on-bike clean, the chain comes off for the pot, and any oil left in the rollers ends up in the wax. ZFC: wax contamination is a bigger problem than a less effective drip." : null],
+        ["drip", "Drip", "Applied on the bike, worked in and wiped, with a set time between coats"]], st.lube, v => { st.lube = v; draw(); }));
+      if (st.lube === "drip") {
+        out.push(h("h3", { style: "font-size:18px;margin-top:6px" }, "Which drip?"));
+        out.push(choiceGroup("Drip", [
+          ["stribeck", "Stribeck Works Drip Wax mvp.1", "Two layered coats, or a drop on each roller"],
+          ["other", "Another drip wax", "Top-testing waxes on the market include Effetto Mariposa Flowerpower, CeramicSpeed UFO Drip, and Silca Super Secret Drip"]], st.drip, v => pick("drip", v, false)));
+      }
+    }
+    if (key === "race") {
+      out.push(h("h2", null, "Is this for a race chain?"));
+      out.push(h("p", { class: "muted", style: "margin:0" }, "Adds ZFC's 20 to 30 minute wax break-in run and Molten Speed Wax race powder after refitting, and a reminder to use a dedicated race wax pot."));
+      out.push(choiceGroup("Race", [["no", "No, a training or everyday chain (recommended)"], ["yes", "Yes, race chain extras on"]], st.racePicked ? (st.race ? "yes" : "no") : null, v => { st.race = v === "yes"; st.racePicked = true; draw(); }));
+      const sm = wfSummary(st);
+      out.push(h("p", { class: "small muted", style: "margin:0" }, h("b", null, "Your method: "), (changeMode ? "" : PATHS[st.path].name + " · ") + sm.clean + " · " + sm.lube + (st.racePicked && st.race ? " · race extras" : "")));
+    }
+    const last = i === steps.length - 1 && (key === "race" || (key === "lube" && st.lube === "drip" && !!st.drip));
+    if (last && key === "lube") { const sm = wfSummary(st); out.push(h("p", { class: "small muted", style: "margin:0" }, h("b", null, "Your method: "), (changeMode ? "" : PATHS[st.path].name + " · ") + sm.clean + " · " + sm.lube)); }
+    const canNext = (key === "path" && st.path) || (key === "cleaner" && st.cleaner) || (key === "lube" && (st.lube === "hot" || (st.lube === "drip" && st.drip)));
+    out.push(h("div", { class: "row", style: "justify-content:space-between;margin-top:4px" },
+      i > 0 ? h("button", { class: "btn ghost sm", onclick: () => { i--; draw(); } }, "← Back") : h("span"),
+      h("div", { class: "row" },
+        last && key === "race" ? h("button", { class: "btn ghost sm", onclick: () => { st.race = false; finishSetup(); } }, "Skip") : null,
+        (changeMode || settings().setupDone) ? h("button", { class: "btn ghost sm", onclick: closeModal }, "Cancel") : null,
+        last ? h("button", { class: "btn gold", disabled: key === "race" && !st.racePicked, onclick: finishSetup }, changeMode ? "Save method" : "Start waxing") : null,
+        canNext && !last ? h("button", { class: "btn primary", onclick: next }, "Next") : null)));
+    out.push(h("p", { class: "small muted", style: "margin:4px 0 0;border-top:1px solid var(--line);padding-top:10px" }, "Your answers set your default waxing method for every chain you add. You can change it any time from the menu, under Waxing method."));
+    return out;
+  }, welcome ? { full: true, lead: welcomeLead() } : {});
+  draw();
+}
+const WHY_WAX_URL = ""; // placeholder: paste the "Why wax" page URL here
+const SIGNUP_URL = "https://stribeck.works";
+function rewaxNote(c) {
+  const w = Object.assign({}, WF_DEFAULT, c.wf || {}), v = c.vals || {};
+  if ((v.event || "").startsWith("Not cleaned")) return [];
+  const onbike = w.cleaner === "clipon" || w.cleaner === "spray";
+  const out = [];
+  if (w.lube === "hot") {
+    out.push("On the road: about every 300 km (ZFC). Off-road: about every 6 to 8 hours of riding, since dirt rather than distance wears the wax.");
+    out.push("After a wet or muddy ride: if in doubt, re-wax, starting with the boiling-water rinse. Can't do it straight away? Wipe the chain dry, wrap it in a dry cloth (not plastic) and re-wax within about a day.");
+    out.push("Topping up with drip wax in between? In harsh conditions, no more than 3 to 5 top-ups before a re-wax or a boiling-water reset (ZFC).");
+    out.push("A chain that feels dry after a few hundred km is normal: the wax is thinning, and it's still lubricated. Re-wax on schedule, or sooner if it stays noisy.");
+  } else {
+    out.push(w.drip === "stribeck" ? "Stribeck Works Drip Wax is designed for about 300 to 400 km of dry riding between top-ups. Re-drip sooner if the chain gets noisy." : "Re-drip at the interval in Stribeck's (or the manufacturer's) instructions, and sooner if the chain gets noisy.");
+    out.push("Always top up a clean, dry chain. After a wet ride, wipe it dry and re-drip once it's dry; drip waxes need at least overnight to set.");
+    out.push("In harsh conditions, ZFC suggests no more than 3 to 5 top-ups before a reset: a boiling-water rinse, or a full hot wax.");
+  }
+  if (onbike && c.path !== "waxed") out.push("This chain was cleaned on the bike, so some oil is still working its way out. Expect the first few treatments to wear off faster, and top up more often for the first few weeks.");
+  if (w.race) out.push("Race chain: give it a medium or ultimate race reset between races, and move it over to training duty no later than about 0.2% wear (ZFC).");
+  return out;
+}
+function newChainZ() {
+  const existing = new Set(chains().filter(c => c.status !== "done").map(c => c.label));
+  let n = 1; while (existing.has("Chain #" + n)) n++;
+  const label = "Chain #" + n;
+  let path = chains().some(c => c.status === "done") ? "waxed" : "new";
+  const wf = wfNow(), sm = wfSummary(wf);
+  openModal(m => {
+    const id = h("input", { type: "text", id: "nc-id", value: label, autocomplete: "off" });
+    const model = h("input", { type: "text", id: "nc-model", placeholder: "e.g. Shimano Ultegra, 11-speed" });
+    const opts = h("div", { class: "paths", role: "group", "aria-label": "Chain" });
+    const sync = () => opts.querySelectorAll(".pathopt").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.p === path)));
+    for (const [k, p] of Object.entries(PATHS)) opts.append(h("button", { class: "pathopt", "data-p": k, type: "button", onclick: () => { path = k; sync(); } }, h("b", null, p.name), h("div", { class: "small muted" }, p.sub)));
+    const err = h("div", { class: "warnline" });
+    const create = () => {
+      const lab = id.value.trim();
+      if (!lab) { err.textContent = "Give the chain an ID."; id.focus(); return; }
+      if (chains().some(c => c.label === lab && c.status !== "done")) { err.textContent = `${lab} is already on the bench. Use a different ID.`; id.focus(); return; }
+      const key = "chain_" + rid(), now = Date.now();
+      track("chain_added", Object.assign({ start: path }, wfStats(wf)));
+      Store.write(key, { label: lab, path, wf, status: "active", createdAt: now, updatedAt: now, done: {}, vals: {}, timer: null, waxBy: null, photos: [], notes: [], meta: { model: model.value.trim() || null } });
+      closeModal(); pick(key);
+    };
+    setTimeout(sync, 0);
+    return [h("h2", null, "Choose a starting point"), opts,
+      h("div", { class: "grid2" }, h("label", { class: "f", for: "nc-id" }, "Chain ID", id), h("label", { class: "f", for: "nc-model" }, h("span", null, "Chain (optional)"), model)),
+      h("div", { class: "small", style: "padding:10px 12px;border-radius:8px;background:var(--bg)" }, h("b", null, "Method: "), sm.clean + " · " + sm.lube + (wf.race ? " · race extras" : ""), " ", h("button", { class: "btn ghost sm", style: "margin-left:6px", onclick: () => { closeModal(); setupWizard(true); } }, "Change waxing method")),
+      err,
+      h("div", { class: "row" }, h("button", { class: "btn primary", onclick: create }, "Add to bench"), h("button", { class: "btn ghost", onclick: closeModal }, "Cancel"))];
+  });
+}
+/*</CONTENT>*/
+/* ---------- chain actions ---------- */
+function mutate(key, fn) {
+  const c = clone(Store.get(key)); if (!c) return;
+  c.done = c.done || {}; c.vals = c.vals || {};
+  const after = fn(c);
+  c.updatedAt = Date.now();
+  Store.write(key, c);
+  if (after) after();
+}
+function completeStep(key, s, val, opts = {}) {
+  mutate(key, c => {
+    const now = Date.now();
+    c.done[s.k] = { at: now };
+    if (opts.skipped) c.done[s.k].skipped = true;
+    if (val !== undefined) c.done[s.k].v = val;
+    if (s.field && val !== undefined) c.vals[s.field] = val;
+    if (c.timer && c.timer.step === s.k) c.timer = null;
+    if (s.effect === "bare" && !opts.skipped) c.waxBy = now + 3600e3;
+    if (s.effect === "dip") { c.waxBy = null; c.vals.jar = dipJar(); c.vals.dipAt = now; }
+    if (s.effect === "prerinse") c.vals.rinseJar = "RINSE";
+    const L = stepsFor(c);
+    if (opts.end || isComplete(c, L)) return finishChain(c, opts.end ? opts.endEvent : undefined);
+  });
+}
+function finishChain(c, eventOverride) {
+  const now = Date.now();
+  c.status = "done"; c.finishedAt = now; c.timer = null; c.waxBy = null;
+  const v = c.vals || {};
+  let event = eventOverride || (CFG.eventFor && CFG.eventFor(c)) || PATHS[c.path]?.event || "Hot wax";
+  if (c.path === "mr" && v.reply === "close") event = "Mail-in: closed, new chain recommended";
+  if (c.path !== "mr" && v.finish === "store") event += " (stored as spare)";
+  c.vals.event = event;
+  try { const done = Object.values(c.done || {}); track("chain_finished", Object.assign({ start: c.path, outcome: /not worth|retired|spare/i.test(event) ? event.replace(/[^a-z ()-]/gi, "").slice(0, 40) : "waxed", markedDone: done.some(d => d && d.bulk) }, wfStats(c.wf))); } catch {}
+  const notes = [v.qc, ...(c.notes || []).map(n => n.text)].filter(Boolean).join("; ").slice(0, 300);
+  const rounds = v.rounds ? `${v.rounds} ultrasonic round${v.rounds > 1 ? "s" : ""}` : "";
+  return () => appendLog({ at: now, chain: c.label, event, miles: event.startsWith("Retired") || event.startsWith("Not") || event.includes("closed") ? "" : 0, wear: v.wear ?? v.wear0 ?? "", jar: v.jar || "", notes: [rounds, notes].filter(Boolean).join("; ") });
+}
+function undoStep(key, s) {
+  mutate(key, c => {
+    delete c.done[s.k];
+    if (s.field) delete c.vals[s.field];
+    if (s.effect === "dip") { delete c.vals.jar; delete c.vals.dipAt; }
+    if (c.timer && c.timer.step === s.k) c.timer = null;
+  });
+}
+let wakeLock = null;
+async function keepAwake() { try { if (navigator.wakeLock && !wakeLock) { wakeLock = await navigator.wakeLock.request("screen"); wakeLock.addEventListener("release", () => { wakeLock = null; }); } } catch {} }
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && chains().some(c => c.timer)) keepAwake(); });
+function markThrough(key, uptoKey) {
+  mutate(key, c => {
+    const DEF = { finish: "refit" };
+    for (let guard = 0; guard < 120; guard++) {
+      const L = stepsFor(c), i = L.findIndex(s => !c.done[s.k]);
+      if (i < 0) break;
+      const s = L[i];
+      if (uptoKey && s.k === uptoKey) break;
+      const now = Date.now();
+      if (s.type === "choice") {
+        const pickV = DEF[s.field] && s.opts.some(o => o[0] === DEF[s.field]) ? DEF[s.field] : (s.opts.find(o => !o[2]) || s.opts[0])[0];
+        c.done[s.k] = { at: now, v: pickV, bulk: true }; c.vals[s.field] = pickV;
+      } else {
+        c.done[s.k] = { at: now, bulk: true };
+        if (s.effect === "dip") { c.vals.jar = dipJar(); c.vals.dipAt = now; }
+      }
+      if (c.timer && c.timer.step === s.k) c.timer = null;
+    }
+    c.timer = uptoKey ? c.timer : null; c.waxBy = uptoKey ? c.waxBy : null;
+    const L = stepsFor(c);
+    if (!uptoKey && isComplete(c, L)) return finishChain(c);
+  });
+}
+function startTimer(key, s) {
+  unlockAudio(); keepAwake();
+  mutate(key, c => {
+    const now = Date.now();
+    const rf = s.field || "rounds";
+    if (s.type === "rounds") c.vals[rf] = (c.vals[rf] || 0) + 1;
+    c.timer = { step: s.k, endsAt: now + s.dur * 1000, dur: s.dur, n: s.type === "rounds" ? c.vals[rf] : 0 };
+    if (s.effect === "dip") c.waxBy = null;
+  });
+}
+function stopTimer(key) { mutate(key, c => { c.timer = null; }); }
+function addNote(key, text) { text = (text || "").trim(); if (!text) return; mutate(key, c => { c.notes = (c.notes || []).concat([{ at: Date.now(), text }]); }); }
+
+/* ---------- photos ---------- */
+let idbP = null;
+function idb() {
+  if (idbP) return idbP;
+  idbP = new Promise((res, rej) => {
+    try { const r = indexedDB.open("sw-chainbench-photos", 1); r.onupgradeneeded = () => r.result.createObjectStore("p"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }
+    catch (e) { rej(e); }
+  });
+  return idbP;
+}
+async function idbPut(id, val) { const d = await idb(); return new Promise((res, rej) => { const t = d.transaction("p", "readwrite"); t.objectStore("p").put(val, id); t.oncomplete = res; t.onerror = () => rej(t.error); }); }
+async function idbGet(id) { const d = await idb(); return new Promise((res, rej) => { const r = d.transaction("p").objectStore("p").get(id); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+async function downscale(file, max = 1600) {
+  try {
+    const url = URL.createObjectURL(file);
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    const cv = document.createElement("canvas"); cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k);
+    cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+    URL.revokeObjectURL(url);
+    return await new Promise(res => cv.toBlob(b => res(b || file), "image/jpeg", 0.82));
+  } catch { return file; }
+}
+const blobToDataURL = b => new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(b); });
+async function addPhoto(key, stepKey, file) {
+  if (!file) return;
+  toast("Saving photo…");
+  const blob = await downscale(file);
+  let ref = null;
+  try {
+    if (Store.mode === "cloud" && caps.assets) { const r = await caps.assets.upload(blob); ref = { kind: "asset", id: r.id }; }
+    else { const id = "p" + rid(); await idbPut(id, await blobToDataURL(blob)); ref = { kind: "local", id }; }
+  } catch (e) { toast("Couldn't save the photo" + (e && e.code ? " (" + e.code + ")" : "") + "."); return; }
+  mutate(key, c => { c.photos = (c.photos || []).concat([Object.assign(ref, { step: stepKey, at: Date.now() })]); });
+}
+function photoImg(p) {
+  const img = h("img", { alt: "Chain photo", loading: "lazy" });
+  if (p.kind === "asset") img.src = "/_blob/" + p.id;
+  else idbGet(p.id).then(v => { if (v) img.src = v; else img.alt = "Photo saved on another device"; }).catch(() => { img.alt = "Photo unavailable"; });
+  img.addEventListener("click", () => openModal(m => [h("div", { class: "lightbox" }, (() => { const i = h("img", { alt: "Chain photo" }); i.src = img.src; return i; })()), h("div", { class: "row" }, h("button", { class: "btn", onclick: closeModal }, "Close"))]));
+  return img;
+}
+const canPhoto = () => (Store.mode === "cloud" && !!caps.assets) || (Store.mode === "local" && "indexedDB" in window);
+
+/* ---------- alerts: voice, sound, toasts ---------- */
+let actx = null;
+function unlockAudio() { try { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === "suspended") actx.resume(); } catch {} }
+document.addEventListener("pointerdown", unlockAudio, { once: true });
+function beep() {
+  if (!settings().sound || !actx) return;
+  try {
+    const t0 = actx.currentTime;
+    [0, .22, .44].forEach(o => { const os = actx.createOscillator(), g = actx.createGain(); os.frequency.value = 880; os.connect(g); g.connect(actx.destination); g.gain.setValueAtTime(.0001, t0 + o); g.gain.exponentialRampToValueAtTime(.25, t0 + o + .02); g.gain.exponentialRampToValueAtTime(.0001, t0 + o + .18); os.start(t0 + o); os.stop(t0 + o + .2); });
+  } catch {}
+}
+let speakQueue = Promise.resolve();
+const chainName = c => /^chain\b/i.test(c.label) ? c.label : "Chain " + c.label;
+function say(text) {
+  if (!settings().voice) return;
+  text = text.replace(/#\s?(\d)/g, "number $1");
+  speakQueue = speakQueue.then(async () => {
+    if (caps.tts) { try { await caps.tts.speak(text, { voice: settings().voiceName }); return; } catch (e) { if (e && e.code === "not_granted") caps.tts = null; } }
+    try { if ("speechSynthesis" in window) { await new Promise(res => { const u = new SpeechSynthesisUtterance(text); u.onend = res; u.onerror = res; speechSynthesis.speak(u); setTimeout(res, 9000); }); } } catch {}
+  });
+}
+function toast(msg, opts = {}) {
+  const t = h("div", { class: "toast" + (opts.alarm ? " alarm" : "") }, h("span", null, msg), h("button", { class: "btn sm ghost", style: "background:transparent;color:inherit;border-color:currentColor", onclick: () => t.remove() }, "OK"));
+  $("#toasts").append(t);
+  if (!opts.alarm) setTimeout(() => t.remove(), 6000);
+}
+const firedMem = new Set(lsGet("sw-fired", []));
+function alarm(id, text) {
+  if (firedMem.has(id)) return;
+  firedMem.add(id); lsSet("sw-fired", [...firedMem].slice(-300));
+  beep(); say(text); toast(text, { alarm: true });
+  try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch {}
+}
+const AUTO_JITTER = Math.floor(Math.random() * 15000);
+function checkAlarms() {
+  const now = Date.now();
+  for (const c of chains()) {
+    if (c.status === "done") continue;
+    if (c.timer && STEP_LIB[c.timer.step]?.autoDone) {
+      if (now >= c.timer.endsAt + AUTO_JITTER) { const L = stepsFor(c), st = L.find(x => x.k === c.timer.step); if (st && !(c.done || {})[st.k]) completeStep(c._key, st, undefined); }
+      continue;
+    }
+    if (c.timer && now >= c.timer.endsAt) {
+      const s = STEP_LIB[c.timer.step] || {};
+      const msg = s.type === "rounds" ? (s.roundAlert || CFG.roundAlert).replace("{n}", c.timer.n) : (s.alert || "timer done.");
+      alarm(c._key + ":" + c.timer.step + ":" + c.timer.endsAt, `${chainName(c)}: ${msg}`);
+    }
+    if (c.waxBy) {
+      if (now >= c.waxBy - 15 * 60e3) alarm(c._key + ":wb45:" + c.waxBy, `${chainName(c)}: 15 minutes left to get it in the wax before it can rust.`);
+      if (now >= c.waxBy) alarm(c._key + ":wb60:" + c.waxBy, `${chainName(c)} has been bare steel for an hour. Wax it now.`);
+    }
+  }
+  potAlarms(Store.get("pot"), now);
+}
+
+/* ---------- dictation ---------- */
+const dict = { target: null, base: "", btn: null, on: false, wired: false };
+function wireDictation() {
+  const d = caps.dictation; if (!d || dict.wired) return; dict.wired = true;
+  d.onPartial(({ text }) => { if (dict.target) dict.target.value = dict.base + text; });
+  d.onFinal(({ text }) => { if (dict.target) { dict.base = dict.base + text + " "; dict.target.value = dict.base; } });
+  d.onState(({ state }) => { dict.on = state === "listening"; if (dict.btn) dict.btn.textContent = dict.on ? "■ Stop dictating" : "🎙 Dictate"; if (!dict.on) dict.target = null; });
+}
+function micButton(target) {
+  if (!caps.dictation) return null;
+  const b = h("button", { class: "btn sm ghost", type: "button", "aria-label": "Dictate", title: "Dictate" }, "🎙 Dictate");
+  b.addEventListener("click", () => {
+    const d = caps.dictation;
+    if (dict.on) { d.stop().catch(() => {}); return; }
+    dict.target = target; dict.btn = b; dict.base = target.value ? target.value.trimEnd() + " " : "";
+    d.start().catch(e => { if (e && e.code === "not_granted") { caps.dictation = null; b.remove(); } });
+    target.focus();
+  });
+  return b;
+}
+
+function closeModal() { $("#modal-root").innerHTML = ""; if (needRender) { needRender = false; render(); } }
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#modal-root").firstChild) closeModal(); });
+function confirmBox(title, body, okLabel, onOk, danger) {
+  openModal(() => [h("h2", null, title), h("p", { class: "prose" }, body), h("div", { class: "row" }, h("button", { class: "btn " + (danger ? "danger" : "primary"), onclick: () => { closeModal(); onOk(); } }, okLabel), h("button", { class: "btn ghost", onclick: closeModal }, "Cancel"))]);
+}
+
+function resetAll() {
+  track("app_reset");
+  const keys = Object.keys(Store.docs);
+  Store.docs = {};
+  if (Store.mode === "cloud") { keys.forEach(k => { Store.pending[k] = null; Store._flush(k); }); }
+  try { [LS_KEY, "sw-ui-" + EDITION, "sw-fired", "sw-help-hidden-" + EDITION].forEach(k => localStorage.removeItem(k)); } catch {}
+  try { if (idbP) idbP.then(d => d.close()).catch(() => {}); idbP = null; indexedDB.deleteDatabase("sw-chainbench-photos"); } catch {}
+  firedMem.clear();
+  Object.assign(ui, { tab: "board", sel: null, open: {}, showDone: false, how: {}, past: {}, notes: {}, g: {}, topupFor: null }); setupShown = false;
+  render(); toast("All Chain Bench data deleted. Starting fresh.");
+}
+function resetPrompt() {
+  confirmBox("Delete all data?", "This deletes every chain, log entry, photo, note, and setting in Chain Bench, and starts the app over from setup. It can't be undone. To keep a copy, export a backup from Settings first.", "Yes, delete everything", resetAll, true);
+}
+/* ---------- UI state ---------- */
+const ui = Object.assign({ tab: "board", sel: null, open: {}, showDone: false, how: {} }, lsGet("sw-ui-" + EDITION, {}));
+ui.open = {}; ui.how = {}; ui.past = {}; ui.notes = {}; ui.g = {}; ui.topupFor = null;
+function saveUI() { lsSet("sw-ui-" + EDITION, { tab: ui.tab, sel: ui.sel, showDone: ui.showDone }); }
+let needRender = false;
+function editing() {
+  const a = document.activeElement;
+  if (!a || !$("#app").contains(a) && !$("#modal-root").contains(a)) return false;
+  return a.matches("input[type=text],input[type=number],input[type=search],textarea,select");
+}
+document.addEventListener("focusout", () => setTimeout(() => { if (needRender && !editing()) { needRender = false; render(); } }, 0));
+
+
+
+
+
+/*<POT>*/
+function readyDialog() {
+  openModal(() => {
+    const inp = h("input", { type: "number", id: "pot-temp", inputmode: "decimal", step: "1", placeholder: "°C" });
+    const msg = h("div", { class: "small" });
+    const go = () => {
+      const t = parseFloat(inp.value);
+      if (!isFinite(t)) { msg.textContent = "Enter the thermometer reading in °C."; return; }
+      const q = pot();
+      if (t >= 70 && t <= 100) { q.readyAt = Date.now(); q.readyTemp = Math.round(t); savePot(q); closeModal(); toast(`Wax ready at ${Math.round(t)} °C.`); }
+      else if (t < 70) { q.readyAt = null; savePot(q); closeModal(); toast(`${Math.round(t)} °C is under 70. Give it longer.`); }
+      else { q.readyAt = Date.now(); q.readyTemp = Math.round(t); savePot(q); closeModal(); toast(`${Math.round(t)} °C is above 100. Turn it down: ZFC's FAQ puts the flash point at around 180 °C.`); }
+    };
+    return [h("h2", null, "Wax temperature"), h("p", { class: "muted" }, "Target about 90 °C. Anywhere from 70 to 100 °C is fine."), h("label", { class: "f", for: "pot-temp" }, "Thermometer reading (°C)", inp), msg, h("div", { class: "row" }, h("button", { class: "btn primary", onclick: go }, "Save"), h("button", { class: "btn ghost", onclick: closeModal }, "Cancel"))];
+  });
+}
+function potAlarms(p, now) {
+  if (p && p.melt && !p.readyAt) {
+    const st = p.melt.startedAt;
+    if (now >= st + 60 * 60e3) alarm("pot60:" + st, "Wax pot: about an hour. The wax should be all melted and the chains hot. Time to swish.");
+  }
+}
+/*</POT>*/
+
+function photoInput(key, stepKey, label, cls) {
+  const inp = h("input", { type: "file", accept: "image/*", "aria-label": label });
+  inp.addEventListener("change", () => { const f = inp.files && inp.files[0]; if (f) addPhoto(key, stepKey, f); });
+  return h("label", { class: cls || ("btn sm file-btn" + (label.startsWith("+") ? " ghost" : "")) }, label, inp);
+}
+
+function potCheckText(s) { const p = pot(); return (s.d || "") + (p.readyAt ? ` Logged ${p.readyTemp ? p.readyTemp + " °C " : ""}at ${fmtTime(p.readyAt)}.` : ""); }
+async function copyText(text, okMsg) {
+  try { await navigator.clipboard.writeText(text); toast(okMsg || "Copied."); }
+  catch { openModal(() => { const ta = h("textarea", { style: "min-height:220px", value: text }); return [h("h2", null, "Copy this"), ta, h("div", { class: "row" }, h("button", { class: "btn", onclick: closeModal }, "Close"))]; }); }
+}
+function reopenChain(key) { mutate(key, c => { c.status = "active"; c.finishedAt = null; const L = stepsFor(c); const last = [...L].reverse().find(s => c.done[s.k]); if (last) delete c.done[last.k]; }); toast("Reopened. The log entry stays; delete it in the Log if needed."); }
+function chainMenu(c) {
+  openModal(() => {
+    const lbl = h("input", { type: "text", id: "ren", value: c.label });
+    return [h("h2", null, "Chain " + c.label),
+      h("label", { class: "f", for: "ren" }, "Chain ID", lbl),
+      h("div", { class: "row" }, h("button", { class: "btn primary", onclick: () => { const t = lbl.value.trim(); if (t) mutate(c._key, x => { x.label = t; }); closeModal(); } }, "Save ID")),
+      h("hr", { style: "border:0;border-top:1px solid var(--line);width:100%" }),
+      h("div", { class: "row" },
+        h("button", { class: "btn danger", onclick: () => { closeModal(); confirmBox("Delete this chain?", "Its steps, notes, and photo links are removed. Log entries stay.", "Delete chain", () => { Store.remove(c._key); ui.sel = null; saveUI(); }, true); } }, "Delete chain"),
+        h("button", { class: "btn ghost", onclick: closeModal }, "Close"))];
+  });
+}
+
+
+/* ---------- log ---------- */
+function topupsSince(label) {
+  const es = logEntries().filter(e => e.chain === label);
+  let n = 0; for (const e of es) { if (e.event === "Drip top-up") n++; else if (!e.event.startsWith("Retired")) break; }
+  return n;
+}
+function renderLog() {
+  const box = h("div", { class: "stack" });
+  const es = logEntries();
+  const labels = [...new Set(chains().map(c => c.label).concat(es.map(e => e.chain)))].filter(Boolean);
+  // drip top-up form
+  const dl = h("datalist", { id: "labels" }, labels.map(l => h("option", { value: l })));
+  const cid = h("input", { type: "text", id: "tu-chain", list: "labels", placeholder: "Chain ID" });
+  const miles = h("input", { type: "number", id: "tu-miles", inputmode: "numeric", placeholder: "e.g. 180" });
+  const notes = h("input", { type: "text", id: "tu-notes", placeholder: "e.g. Dry roads" });
+  const hint = h("div", { class: "small" });
+  const upd = () => { const l = cid.value.trim(); if (!l) { hint.textContent = ""; return; } const n = topupsSince(l); hint.textContent = `${l}: ${n} drip top-up${n === 1 ? "" : "s"} since its last hot wax.` + (n >= CFG.topupWarnAt ? CFG.topupHint : ""); hint.style.color = n >= CFG.topupWarnAt ? "var(--bad)" : ""; };
+  cid.addEventListener("input", upd);
+  if (ui.topupFor) { cid.value = ui.topupFor; upd(); }
+  box.append(h("section", { class: "card" }, h("h2", null, "Log a drip top-up"),
+    h("p", { class: "small muted", style: "margin:4px 0 10px" }, CFG.topupHow),
+    dl, h("div", { class: "grid2" }, h("label", { class: "f", for: "tu-chain" }, "Chain ID", cid), h("label", { class: "f", for: "tu-miles" }, h("span", null, CFG.distFull), miles)),
+    h("label", { class: "f", for: "tu-notes", style: "margin-top:10px" }, h("span", null, "Notes"), notes), hint,
+    h("div", { class: "row", style: "margin-top:10px" }, h("button", { class: "btn primary", onclick: () => { const l = cid.value.trim(); if (!l) { hint.textContent = "Enter the chain ID."; return; } track("topup_logged"); appendLog({ at: Date.now(), chain: l, event: "Drip top-up", miles: miles.value ? Number(miles.value) : "", wear: "", jar: "", notes: notes.value.trim() }); const n = topupsSince(l); toast(`Top-up logged for ${l}.` + (n >= CFG.topupResetAt ? " Time to reset it in hot wax." : "")); ui.topupFor = null; cid.value = miles.value = notes.value = ""; cid.blur(); } }, "Log top-up"), micButton(notes))));
+  // log table
+  const exp = h("div", { class: "row" }, h("button", { class: "btn sm", onclick: () => exportCSV("log") }, "Export log (.csv)"));
+  const t = h("table", null, h("thead", null, h("tr", null, ["Date", "Chain ID", "Event", CFG.distFull, CFG.showWear ? "Wear %" : null, "Wax jar", "Notes", ""].filter(x => x !== null).map(x => h("th", null, x)))));
+  const tb = h("tbody");
+  if (!es.length) tb.append(h("tr", null, h("td", { colspan: CFG.showWear ? 8 : 7, class: "muted" }, "Nothing logged yet. Finished chains and drip top-ups appear here.")));
+  es.slice(0, 500).forEach(e => tb.append(h("tr", null, h("td", { class: "n" }, fmtDate(e.at)), h("td", null, h("b", null, e.chain)), h("td", null, e.event), h("td", { class: "n" }, e.miles === "" ? "" : e.miles), CFG.showWear ? h("td", { class: "n" }, e.wear === "" ? "" : e.wear) : null, h("td", { class: "mono small" }, e.jar), h("td", { class: "small" }, e.notes),
+    h("td", null, h("button", { class: "btn sm ghost", "aria-label": "Delete entry", onclick: () => confirmBox("Delete this log entry?", `${fmtDate(e.at)} · ${e.chain} · ${e.event}`, "Delete", () => deleteLog(e), true) }, "×")))));
+  t.append(tb);
+  box.append(h("section", { class: "card" }, h("div", { class: "spread" }, h("h2", null, "The log"), exp), h("p", { class: "small muted", style: "margin:4px 0 10px" }, "One row per event. Over a season this shows your real rewax interval, how fast each chain wears, and how each wax and drip performs."), h("div", { class: "tablewrap" }, t)));
+  return box;
+}
+const csvCell = x => { const s = String(x ?? ""); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+async function exportCSV(which) {
+  const rows = [["Date", "Chain ID", "Event", CFG.distFull].concat(CFG.showWear ? ["Wear %"] : [], ["Wax jar", "Notes"])].concat(logEntries().map(e => [fmtDate(e.at), e.chain, e.event, e.miles].concat(CFG.showWear ? [e.wear] : [], [e.jar, e.notes])));
+  const csv = rows.map(r => r.map(csvCell).join(",")).join("\n");
+  await saveFile(`chain-log-${fmtDate(Date.now())}.csv`, csv);
+}
+async function saveFile(name, data) {
+  if (caps.downloads) {
+    try { await caps.downloads.save({ filename: name, data }); return; }
+    catch (e) { if (e && e.code === "declined") return; }
+  }
+  if (!window.claude) {
+    try { const u = URL.createObjectURL(new Blob([data], { type: "text/plain" })); const a = h("a", { href: u, download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); return; } catch {}
+  }
+  copyText(data, "Copied. Paste it into a spreadsheet or a text file.");
+}
+
+/*<GUIDE>*//* ---------- guide: ZFC method ---------- */
+function renderGuide() {
+  const g = h("div", { class: "guide" });
+  const card = (title, ...kids) => {
+    const d = h("details", { class: "gsec", open: ui.g[title] ?? title === "How Chain Bench works" }, h("summary", null, title), h("div", { class: "gbody" }, ...kids));
+    d.addEventListener("toggle", () => { ui.g[title] = d.open; });
+    return d;
+  };
+  const ul = (...items) => h("ul", null, items.map(x => h("li", null, x)));
+  g.append(card("How Chain Bench works",
+    h("ol", null,
+      h("li", null, h("b", null, "Add a chain: "), "tap + New chain and choose a starting point. Its steps are tailored to your waxing method."),
+      h("li", null, h("b", null, "Follow the current step: "), "tap Done, or answer its question. Tap How to do this for the details."),
+      h("li", null, h("b", null, "Let the timers run: "), "tap Start and carry on. You'll get an alert when time's up, and timers keep counting even if you close the app."),
+      h("li", null, h("b", null, "Skip ahead anytime: "), "tap a later step and choose Skip ahead to this step, or mark the whole chain as done."),
+      h("li", null, h("b", null, "Come back to re-wax: "), "finished chains are saved with when to re-wax them, and one tap of Rewax starts the next session.")),
+    h("p", null, "The steps are here to help you dial in your process, not to grade it. Wax is forgiving: it doesn't have to be perfect to work."),
+    h("p", null, "Chain Bench follows Zero Friction Cycling's procedures: the Zen master waxing guide (v4), the ultrasonic and race chain guides (v4 and v5), and the ZFC FAQ for wet rides and drip top-ups. Your waxing method decides each chain's steps. Change it any time from the menu, under Waxing method."),
+    h("p", null, "Cleaning is always two steps: clean the chain, then make sure no film is left, so the wax or lube bonds to clean, bare chain metal. Once a chain is waxed, most re-waxes need no cleaning at all."),
+    h("p", null, "If you hot wax, we find it easiest to rotate between two chains."),
+    h("p", null, "Rather skip the cleaning? Start with a pre-waxed chain from Stribeck Works, coming soon at stribeck.works."),
+    h("p", null, "For support, contact ", h("a", { href: "mailto:Ryan@Stribeck.Works" }, "Ryan@Stribeck.Works"), ".")));
+  g.append(card("Cleaning: do and don't", ul(
+    "Mineral spirits rather than degreaser for factory grease: it cleans better, leaves less film, and your local household hazardous waste site takes it.",
+    "Never gasoline or diesel: cheap, but they leave a heavy film that stops lube bonding.",
+    "Don't soak chains for days, or run them in an ultrasonic for ages: too long in solvent can cause corrosive stress (hydrogen embrittlement).",
+    "Always finish with denatured alcohol, so no film is left.",
+    "Used chains past about 1,000 to 1,500 km of road use aren't worth cleaning.",
+    "ZFC doesn't currently recommend KMC chains for waxing: their coatings tend to repel wax.")));
+  g.append(card("Ultrasonic cleaners", ul(
+    "Not needed for a first solvent clean, and not worth buying just to start waxing. Used properly it has a slight edge: it removes tiny metal particles a container won't.",
+    "Do the heavy lifting in agitated container baths first; the ultrasonic is for the final rounds.",
+    "Degas fresh solution for about 10 minutes before the chain goes in.",
+    "Fill to the tank's fill line, and lift the chain off the floor. A chain in a container surrounded by water gets a fraction of the power.",
+    "About 30 to 50 W of real ultrasonic power per liter; a 2 L unit holding 1 L is ideal. To check yours, hold a strip of kitchen foil in the running tank for about 30 seconds: it should come out evenly pitted.",
+    "Solvents: 20 to 30 minute rounds, outdoors, at your own risk, and always finish with alcohol. UFO DT Clean or Silca Chain Stripper: degas, 10 minutes, then a boiling-water rinse. Silca Chain Stripper doesn't work on wax.",
+    "ZFC doesn't recommend waxing in an ultrasonic: no proven benefit over a good swish, and the friction modifiers can settle.")));
+  g.append(card("Cleaning on the bike", ul(
+    "Clip-on cleaners suit riders who don't want to take the chain off, and reduce dripping onto the floor and the brakes. The small reservoir means many baths; For best results, fill it with Stribeck Works Chain Cleaner & Wax Prep.",
+    "A spray-on degreaser and a brush is the least effective method: spray, soak 5 minutes, scrub, repeat, then rinse with alcohol or hot water and dry. Over time it's still better than staying on oil-based lubricants.",
+    "Both leave some oil in the rollers. Top up more often for the first few weeks, and if the chain goes in a hot-wax pot, that oil goes into the wax.")));
+  g.append(card("Heat", ul(
+    "Slow cooker on low, lid off, chains on top of the solid wax. Come back in about an hour, or any time after.",
+    "If the wax is already melted, leave the chain in for 5 minutes so it heats up fully.",
+    "ZFC's FAQ: about 90 °C is ideal, 70 to 100 °C is fine, and flash point is around 180 °C. No stovetops, ovens, or microwaves.",
+    "Very hot wax makes a lost roller more likely; a paper clip through the chain end prevents it.")));
+  g.append(card("Drip lubes", ul(
+    "Apply on the bike in the small ring and small cog for full articulation, then big and big to separate the parts and reach the pins.",
+    "Wipe all excess off the outside: lube belongs inside, and outside it attracts contamination.",
+    "CeramicSpeed UFO Drip: never by immersion. It benefits from a second layer.",
+    "Silca Super Secret Drip: layer it with a full 24-hour set between coats; a soak and shake in a 500 ml screw-top tub gets more in.",
+    "Wax emulsions (Smoove, Squirt, Tru-Tension Tungsten All Weather): ZFC strongly recommends an immersive first application, especially for race chains.",
+    "Over hot wax, use Stribeck Works Drip Wax or another hot-melt compatible drip wax. Drip waxes need at least overnight to set. Never re-wax over a wet lube.")));
+  g.append(card("When to re-wax", ul(
+    "Road: about every 300 km. Off-road: about every 6 to 8 hours of riding. Off-road is counted in hours because mud and dust, not distance, are what wear the wax there, and off-road speeds vary too much for a reliable km figure.",
+    "Drip top-ups over hot wax: in harsh conditions, no more than 3 to 5 before a re-wax or boiling-water reset.",
+    "After a wet or muddy ride: 3 or 4 boiling-water rounds of about 30 seconds in an open container, wipe the chain dry, then onto the wax. Not needed after dry rides.",
+    "Can't re-wax straight away? Wipe it dry, wrap it in a dry cloth (not plastic), and re-wax within about a day.")));
+  g.append(card("Race chains", ul(
+    "Keep a dedicated race chain, and ideally a dedicated race wax pot. When the training chain reaches 0.5% wear, the race chain moves over; move it no later than about 0.2% wear.",
+    "After waxing: a 20 to 30 minute break-in run at about 150 to 250 W; 30 to 45 minutes is the sweet spot.",
+    "Molten Speed Wax race powder (about 6% less friction): after at least 20 minutes of running in, brush it on top and bottom, wearing a mask and gloves. Keep it off brake surfaces.",
+    "Race resets between races: medium is boiling-water rinses, dry, an alcohol bath, dry, re-wax; ultimate adds UFO DT Clean in the ultrasonic, a hot-water rinse, and a dry.",
+    "To dispel an occasional \"protip\": never race on factory grease. It's very slow.")));
+  g.append(card("Wax life and master links", ul(
+    "Single pot: change the wax after about 20 waxes, about 6,000 km a bag.",
+    "Two pots: the second swish keeps pot 2 clean. After about 30 waxes, pot 2 becomes pot 1; discard the old pot 1 wax and put a fresh bag in pot 1. About 9,000 km a bag. Turn this on in Settings.",
+    "YBN master links are reusable (about 5 times, then replace) and not directional.",
+    "Always check both sides of the master link have locked before riding.")));
+  const vlink = id => { const [yt, title, len] = PT[id]; return h("span", null, h("a", { href: "https://www.youtube.com/watch?v=" + yt, target: "_blank", rel: "noopener" }, title), " ", h("span", { class: "muted mono small" }, len)); };
+  g.append(card("Park Tool videos", h("p", null, "Park Tool's videos are some of the clearest bike repair videos around. They don't cover waxing itself, but they're excellent for the hands-on steps around it. The ones that apply to a step also show on that step."), ul(
+    h("span", null, h("b", null, "Chains in general: "), vlink("guide")),
+    h("span", null, h("b", null, "Opening and closing master links: "), vlink("mlp")),
+    h("span", null, h("b", null, "Fitting a new chain: "), vlink("replace"), ". Sizing it: ", vlink("size")),
+    h("span", null, h("b", null, "Routing a chain back onto the bike: "), vlink("route")),
+    h("span", null, h("b", null, "Checking chain wear: "), vlink("wear"), ". Using a chain checker: ", vlink("checker")),
+    h("span", null, h("b", null, "Cleaning on the bike with a clip-on cleaner: "), vlink("cleaner"), " (it finishes with oil; use wax instead)"),
+    h("span", null, h("b", null, "Degreasing the drivetrain: "), vlink("wash")))));
+  g.append(h("p", { class: "small muted", style: "padding:16px 4px 0" }, "Method: Zero Friction Cycling's Zen master waxing guide (v4), Ultrasonic and race chain guides (v4, v5), and the ZFC FAQ. For anything not covered here, check the FAQ at ", h("a", { href: "https://zerofrictioncycling.com.au/faq/", target: "_blank", rel: "noopener" }, "zerofrictioncycling.com.au/faq"), "."));
+  g.append(h("p", { class: "small muted", style: "padding:8px 4px 0" }, h("b", null, "Draft text: "), "the guide below is an AI-written summary of Stribeck Works' instructions and guide, plus some Zero Friction Cycling data. It's a work in progress, and human-written text will replace it before launch. Until then, treat it as placeholder copy, just more interesting than lorem ipsum."));
+  return g;
+}
+/*</GUIDE>*/
+/* ---------- settings ---------- */
+function settingsDialog() {
+  const s = settings();
+  openModal(() => {
+    const lim = h("input", { type: "number", id: "st-lim", step: "0.05", min: "0.25", max: "1", value: s.wearLimit });
+    const voice = h("input", { type: "checkbox", id: "st-voice", checked: s.voice });
+    const sound = h("input", { type: "checkbox", id: "st-sound", checked: s.sound });
+    const two = h("input", { type: "checkbox", id: "st-two", checked: s.twoJars });
+    const stats = h("input", { type: "checkbox", id: "st-stats", checked: s.shareStats !== false });
+    const dark = h("input", { type: "checkbox", id: "st-dark", checked: s.theme === "dark" });
+    const vname = h("select", { id: "st-vname" }, ["buttery", "airy", "glassy", "rounded"].map(v => h("option", { value: v, selected: v === s.voiceName }, v[0].toUpperCase() + v.slice(1))));
+    const imp = h("input", { type: "file", accept: "application/json,.json", "aria-label": "Restore a backup" });
+    imp.addEventListener("change", async () => {
+      const f = imp.files && imp.files[0]; if (!f) return;
+      try {
+        const data = JSON.parse(await f.text());
+        if (!data || typeof data.docs !== "object") throw new Error("bad");
+        let n = 0;
+        for (const [k, v] of Object.entries(data.docs)) { if (/^(chain_|log_|pot$|settings$)/.test(k) && v && typeof v === "object" && !Store.get(k)) { Store.write(k, v); n++; } }
+        closeModal(); toast(`Restored ${n} item${n === 1 ? "" : "s"}. Anything already here was kept.`);
+      } catch { toast("That file isn't a Chain Bench backup."); }
+    });
+    const save = () => { const l = parseFloat(lim.value); saveSettings({ wearLimit: isFinite(l) && l > 0 ? l : 0.5, voice: voice.checked, sound: sound.checked, voiceName: vname.value, twoJars: two.checked, shareStats: stats.checked, theme: dark.checked ? "dark" : "light" }); const fs = $("#foot-stats"); if (fs && !stats.checked) fs.remove(); closeModal(); };
+    const oldDone = chains().filter(c => c.status === "done" && c.finishedAt < Date.now() - 90 * 864e5);
+    return [h("h2", null, "Settings"),
+      h("div", { class: "small", style: "padding:10px 12px;border-radius:8px;background:var(--bg)" }, Store.mode === "cloud" ? "Saving to your Claude account: the same chains on your phone and laptop. Photos are saved with your account too." : "Saving in this browser only. Your chains won't appear on other devices, and clearing browser data erases them, so export a backup now and then."),
+      CFG.showWear ? h("label", { class: "f", for: "st-lim", style: "max-width:260px" }, "Wear limit (%)", lim) : null,
+      h("label", { class: "row", for: "st-two" }, two, h("span", null, CFG.twoLabel)),
+      h("label", { class: "row", for: "st-voice" }, voice, h("span", null, "Speak timer alerts")),
+      caps.tts ? h("label", { class: "f", for: "st-vname", style: "max-width:260px" }, "Voice", vname) : null,
+      h("label", { class: "row", for: "st-sound" }, sound, h("span", null, "Beep on alerts")),
+      !window.claude ? h("label", { class: "row", for: "st-dark" }, dark, h("span", null, "Dark mode")) : null,
+      statsOn() || (!window.claude && /^[0-9a-f-]{36}$/.test(STATS_ID)) ? h("label", { class: "row", for: "st-stats" }, stats, h("span", null, "Share anonymous usage data (see the note at the bottom of the page)")) : null,
+      h("div", { class: "row" }, h("button", { class: "btn sm ghost", onclick: () => { unlockAudio(); beep(); say(CFG.testAlert || "Chain A: heat-through done. Swish it."); } }, "Test alert")),
+      h("hr", { style: "border:0;border-top:1px solid var(--line);width:100%" }),
+      h("h3", { style: "font-size:18px" }, "Backup"),
+      h("div", { class: "row" }, h("button", { class: "btn sm", onclick: () => saveFile(`chain-bench-backup-${fmtDate(Date.now())}.json`, JSON.stringify({ app: "chain-bench", edition: EDITION, exportedAt: Date.now(), docs: Store.docs }, null, 1)) }, "Export backup (.json)"),
+        h("label", { class: "btn sm ghost file-btn" }, "Restore a backup", imp)),
+      h("p", { class: "small muted", style: "margin:0" }, "Photos stay where they were saved; a backup keeps their links, not the images."),
+      oldDone.length ? h("div", { class: "row" }, h("button", { class: "btn sm danger", onclick: () => { closeModal(); confirmBox("Clear old finished chains?", `Removes ${oldDone.length} chain${oldDone.length > 1 ? "s" : ""} finished more than 90 days ago. Their log entries stay.`, "Clear", () => oldDone.forEach(c => Store.remove(c._key)), true); } }, `Clear ${oldDone.length} old finished chain${oldDone.length > 1 ? "s" : ""}`)) : null,
+      h("div", { class: "row" }, h("button", { class: "btn primary", onclick: save }, "Save settings"), h("button", { class: "btn ghost", onclick: closeModal }, "Cancel")),
+      h("div", null, h("button", { class: "link danger", onclick: () => { closeModal(); resetPrompt(); } }, "Reset this app (delete all data)"))];
+  });
+}
+
+/* ---------- modal shell and welcome screen ---------- */
+function openModal(build, opts = {}) {
+  const root = $("#modal-root");
+  root.innerHTML = "";
+  const m = h("div", { class: "modal", role: "dialog", "aria-modal": "true" });
+  const scrim = h("div", { class: "scrim" + (opts.full ? " full" : ""), onclick: e => { if (e.target === scrim && !opts.full) closeModal(); } }, opts.lead || null, m);
+  m.append(...[].concat(build(m)).flat(Infinity).filter(x => x != null && x !== false));
+  root.append(scrim);
+  const f = m.querySelector("input,select,textarea,button"); if (f) f.focus();
+}
+function welcomeLead() {
+  const logo = h("img", { class: "logo", alt: "Stribeck Works" });
+  logo.src = $("header .logo").src;
+  return h("div", { class: "welcome" }, logo,
+    h("h1", null, "Wax your chain, one step at a time."),
+    h("p", null, "Chain Bench tailors the steps to how you wax, runs the timers, and remembers when each chain is due for a re-wax. A few quick questions set it up."));
+}
+
+/* ---------- navigation ---------- */
+function go(tab) { ui.tab = tab; if (tab !== "log") ui.topupFor = null; saveUI(); render(); window.scrollTo(0, 0); }
+function pick(key) { ui.sel = key; ui.showDone = false; ui.tab = "board"; saveUI(); render(); window.scrollTo(0, 0); }
+function menuDialog() {
+  const wf = wfNow(), sm = wfSummary(wf);
+  const item = (label, sub, fn, on) => h("button", { class: "mitem", "aria-current": on ? "page" : null, onclick: () => { closeModal(); fn(); } }, h("b", null, label), h("span", { class: "small muted" }, sub));
+  openModal(() => [
+    h("div", { class: "mlist" },
+      item("Bench", "Your chains, their steps, and their timers", () => go("board"), ui.tab === "board"),
+      item("Log", "Every wax you've finished, and where to log a drip top-up", () => go("log"), ui.tab === "log"),
+      item("Guide", "How Chain Bench works, the method behind it, and Park Tool videos", () => go("guide"), ui.tab === "guide"),
+      CFG.showPot(chains().filter(c => c.status !== "done")) ? item("Wax pot", "The melt timer, the wax temperature, and how many waxes the pot has done", potDialog) : null,
+      item("Waxing method", settings().setupDone ? sm.clean + " · " + sm.lube + (wf.race ? " · race chain extras" : "") : "Not set yet", () => setupWizard(true)),
+      item("Settings", "Alerts, the two-pot system, and backups", settingsDialog)),
+    h("div", { class: "row" }, h("button", { class: "btn", onclick: closeModal }, "Close"))]);
+}
+
+/* ---------- rendering ---------- */
+let setupShown = false;
+function applyTheme() { if (!window.claude) document.documentElement.dataset.theme = settings().theme === "dark" ? "dark" : "light"; }
+function setMode() {
+  const el = $("#foot-left"); if (!el) return;
+  el.textContent = Store.mode === "cloud" ? "Saved to your Claude account." : Store.mode === "local" ? "Saved in this browser. Export a backup from Settings." : "";
+}
+function render() {
+  if (editing() || $("#modal-root").firstChild) { needRender = true; return; }
+  applyTheme(); setMode();
+  const app = $("#app"), y = window.scrollY;
+  app.innerHTML = "";
+  app.className = ui.tab === "log" ? "wide" : "";
+  if (Store.mode === "loading") { app.append(h("div", { class: "empty" }, h("h2", null, "Opening your bench…"))); return; }
+  if (Store.loaded && !settings().setupDone) {
+    app.append(h("div", { class: "empty" }, h("h2", null, "Welcome to Chain Bench"), h("p", null, "A few quick questions tailor the steps to how you wax."), h("button", { class: "btn primary", onclick: () => setupWizard(false) }, "Set up your bench")));
+    if (!setupShown) { setupShown = true; setupWizard(false); }
+    return;
+  }
+  if (ui.tab === "log") app.append(viewHead("Log"), renderLog());
+  else if (ui.tab === "guide") app.append(viewHead("Guide"), renderGuide());
+  else app.append(renderBoard());
+  const canStats = !window.claude && /^[0-9a-f-]{36}$/.test(STATS_ID);
+  if (canStats && settings().shareStats !== false && !$("#foot-stats")) $("footer.foot").append(h("span", { id: "foot-stats" }, "Anonymous usage data: to understand how riders wax, Stribeck Works collects anonymous counts of the choices made in Chain Bench, such as cleaning method, lube type, and how many chains are finished. It never includes your notes, photos, chain names, or any personal details, and it can't be tied back to you. You can turn it off in Settings."));
+  tick();
+  window.scrollTo(0, y);
+}
+function viewHead(title) {
+  return h("div", { class: "viewhead" }, h("button", { class: "link", onclick: () => go("board") }, "← Back to the bench"), h("h1", null, title));
+}
+
+function chainStatus(c, now = Date.now()) {
+  if (c.status === "done") return { cls: "t-done" };
+  if (c.timer) return { cls: now >= c.timer.endsAt ? "t-due" : "t-run" };
+  if (c.waxBy && now >= c.waxBy - 15 * 60e3) return { cls: "t-due" };
+  return { cls: "" };
+}
+
+function renderBoard() {
+  const all = chains();
+  const active = all.filter(c => c.status !== "done").sort((a, b) => a.createdAt - b.createdAt);
+  const done = all.filter(c => c.status === "done").sort((a, b) => b.finishedAt - a.finishedAt);
+  if (ui.sel && !Store.get(ui.sel)) ui.sel = null;
+  if (!ui.sel && active.length) ui.sel = active[0]._key;
+  const wrap = h("div", { class: "bench" });
+  if (all.length) wrap.append(chainSwitcher(active, done));
+  const cur = !ui.showDone && ui.sel && Store.get(ui.sel);
+  if (cur) {
+    const c = Object.assign({ _key: ui.sel }, cur);
+    if (CFG.showPot(active) && potBarWanted(c)) wrap.append(potStrip());
+    wrap.append(renderDetail(c));
+  } else {
+    if (!active.length) wrap.append(h("div", { class: "empty" }, h("h2", null, "Nothing on the bench"), h("p", null, "Add a chain to get its steps and timers."), h("button", { class: "btn primary", onclick: () => newChainZ() }, "Add a chain")));
+    if (done.length) wrap.append(finishedList(done));
+  }
+  wrap.append(promoStrip());
+  return wrap;
+}
+function chainSwitcher(active, done) {
+  const bar = h("nav", { class: "switch", "aria-label": "My chains" });
+  active.forEach(c => {
+    const on = c._key === ui.sel && !ui.showDone;
+    bar.append(h("button", { class: "chip " + chainStatus(c).cls, "aria-current": on ? "true" : null, onclick: () => pick(c._key) },
+      h("span", { class: "dot", "aria-hidden": "true" }), c.label,
+      c.timer ? h("span", { class: "cd", "data-until": c.timer.endsAt }, "") : null));
+  });
+  if (done.length) bar.append(h("button", { class: "chip", "aria-pressed": String(!!ui.showDone), onclick: () => { ui.showDone = !ui.showDone; saveUI(); render(); } }, `Finished (${done.length})`));
+  bar.append(h("button", { class: "chip add", onclick: () => newChainZ() }, "+ New chain"));
+  return bar;
+}
+function finishedList(done) {
+  const box = h("section", { class: "finished" }, h("h2", null, "Finished chains"));
+  done.slice(0, 40).forEach(c => box.append(h("div", { class: "frow" },
+    h("button", { class: "fmain", onclick: () => pick(c._key) }, h("b", null, c.label), h("span", { class: "small muted" }, (c.vals?.event || "Finished") + " · " + fmtWhen(c.finishedAt))),
+    h("button", { class: "btn sm", onclick: () => rewaxChain(c) }, "Rewax"))));
+  return box;
+}
+function promoStrip() {
+  return h("aside", { class: "promo" }, h("b", null, "Coming soon from Stribeck Works. "),
+    "Drip-On, a standalone lubricant that also tops up your chain between hot waxes, and Hot Melt, designed for maximum efficiency and for racing. ",
+    h("a", { href: SIGNUP_URL, target: "_blank", rel: "noopener" }, "Join the mailing list"), " to hear when the store opens.");
+}
+
+/* ---------- wax pot ---------- */
+function potOn() { unlockAudio(); const q = pot(); q.melt = { startedAt: Date.now() }; q.readyAt = null; q.readyTemp = null; savePot(q); }
+function potReady() { const q = pot(); q.readyAt = Date.now(); q.readyTemp = null; savePot(q); toast("Wax marked ready."); }
+function potBarWanted(c) {
+  // The bar shows once the pot is on, when the wax is due a change, or when this chain reaches the pot.
+  if (pot().melt || jarNames().some(j => jarCount(j) >= jarLimit())) return true;
+  if (c.status === "done" || Object.assign({}, WF_DEFAULT, c.wf || {}).lube !== "hot") return false;
+  const L = stepsFor(c), s = L[curIndex(c, L)];
+  return !!s && (s.sec === "Prep" || s.sec === "Wax");
+}
+function potStrip() {
+  const p = pot(), lim = jarLimit(), full = jarNames().some(j => jarCount(j) >= lim);
+  let state, cls = "", act = null;
+  if (!p.melt) { state = "Off"; act = h("button", { class: "btn sm", onclick: potOn }, "Switch on"); }
+  else if (!p.readyAt) { state = ["Melting ", h("span", { class: "cd", "data-since": p.melt.startedAt }, "")]; cls = " run"; act = h("button", { class: "btn sm", onclick: potReady }, "It's hot"); }
+  else { state = "Ready" + (p.readyTemp ? " · " + p.readyTemp + " °C" : ""); cls = " ok"; }
+  return h("section", { class: "pot", "aria-label": "Wax pot" },
+    h("span", { class: "potlab" }, "Wax pot"), h("span", { class: "potstate" + cls }, state),
+    full ? h("span", { class: "pill bad" }, settings().twoJars ? "Rotate the pots" : "Fresh wax due") : null,
+    h("span", { class: "potact" }, act, h("button", { class: "link", onclick: potDialog }, "Details")));
+}
+function potDialog() {
+  const hotWaiting = chains().filter(c => c.status !== "done" && Object.assign({}, WF_DEFAULT, c.wf || {}).lube === "hot" && !(c.done || {}).zw_swish).length;
+  openModal(() => {
+    const p = pot(), lim = jarLimit();
+    const out = [h("h2", null, "Wax pot"), h("p", { class: "muted" }, p.melt && !p.readyAt
+      ? "Slow cooker on low, lid off. Come back in about an hour, or whenever suits after that: the wax should be all melted and the chains hot."
+      : "Lay the clean chains on top of the solid wax, then turn the slow cooker from off to low and take the lid off. ZFC's FAQ puts the target at about 90 °C, with 70 to 100 °C fine.")];
+    const btns = h("div", { class: "row" });
+    if (!p.melt) btns.append(h("button", { class: "btn primary", onclick: () => { closeModal(); potOn(); } }, "Pot switched on"));
+    else {
+      if (!p.readyAt) btns.append(h("button", { class: "btn primary", onclick: () => { closeModal(); potReady(); } }, "It's hot: ready"));
+      btns.append(h("button", { class: "btn", onclick: readyDialog }, "Log temperature"));
+      const off = () => { const q = pot(); q.melt = null; q.readyAt = null; q.readyTemp = null; savePot(q); };
+      btns.append(h("button", { class: "btn", onclick: () => { if (hotWaiting) confirmBox("Switch the pot off?", `${hotWaiting} chain${hotWaiting > 1 ? "s" : ""} on the bench still need${hotWaiting > 1 ? "" : "s"} waxing.`, "Switch off", off); else { closeModal(); off(); } } }, "Pot off"));
+    }
+    out.push(btns);
+    const jars = h("div");
+    for (const j of jarNames()) {
+      const n = jarCount(j), single = j === "POT";
+      jars.append(h("div", { class: "jar" },
+        h("div", null, h("b", { class: "mono" }, j), h("div", { class: "small muted" }, `${n} of about ${lim} waxes` + (p.jars[j]?.startedAt ? " since " + fmtWhen(p.jars[j].startedAt) : ""))),
+        h("div", { class: "row" }, h("span", { class: "meter" + (n >= lim - 2 ? " full" : "") }, h("i", { style: `width:${Math.min(100, n / lim * 100)}%` })),
+          h("button", { class: "btn sm", onclick: () => confirmBox(single ? "Fresh wax?" : "Rotate the pots?", single ? "Change the wax after about 20 waxes. This resets the count." : "Pot 2 becomes pot 1. Discard the old pot 1 wax (into a takeaway coffee cup works great) and put a fresh bag in pot 1. This resets both counts.", single ? "Reset count" : "Rotate", () => { const q = pot(); if (single) q.jars.POT = { startedAt: Date.now() }; else { q.jars["POT 1"] = { startedAt: Date.now() }; q.jars["POT 2"] = { startedAt: Date.now() }; } savePot(q); }) }, single ? "Fresh wax" : "Rotate"))));
+    }
+    out.push(jars, h("div", { class: "row" }, h("button", { class: "btn", onclick: closeModal }, "Close")));
+    return out;
+  });
+}
+
+/* ---------- one chain: progress, the current step, what's next ---------- */
+function renderDetail(c) {
+  const L = stepsFor(c), ci = curIndex(c, L), v = c.vals || {}, isDone = c.status === "done";
+  const doneN = L.filter(s => (c.done || {})[s.k]).length;
+  const totalN = isDone ? L.length : Math.max(CFG.estimateTotal(c), L.length);
+  const card = h("section", { class: "chain", "aria-label": c.label });
+  card.append(h("header", { class: "chead" },
+    h("div", null, h("h1", null, c.label),
+      h("p", { class: "meta" }, [PATHS[c.path]?.name || c.path, CFG.rowExtra(c), c.meta?.model, v.jar ? "Wax: " + v.jar : null].filter(Boolean).join(" · "))),
+    h("button", { class: "iconbtn", "aria-label": "Rename or delete this chain", title: "Rename or delete", onclick: () => chainMenu(c) }, "⋯")));
+  card.append(h("div", { class: "prog" },
+    h("div", { class: "progress", role: "progressbar", "aria-valuenow": doneN, "aria-valuemin": 0, "aria-valuemax": totalN }, h("i", { style: `width:${totalN ? doneN / totalN * 100 : 0}%` })),
+    h("span", { class: "small muted mono" }, isDone ? "Done" : `Step ${ci + 1} of ${totalN}`)));
+  if (isDone) {
+    card.append(h("div", { class: "donebox" },
+      h("p", null, h("b", null, v.event || "Finished"), " · " + fmtWhen(c.finishedAt) + ". Logged." + CFG.doneNote(c)),
+      h("div", { class: "row" },
+        h("button", { class: "btn primary", onclick: () => rewaxChain(c) }, "Rewax"),
+        h("button", { class: "btn", onclick: () => { ui.topupFor = c.label; go("log"); } }, "Log a drip top-up"),
+        h("button", { class: "link", onclick: () => reopenChain(c._key) }, "Reopen"))));
+    const rn = rewaxNote(c);
+    if (rn.length) card.append(h("div", { class: "rewax" }, h("h3", null, "When to re-wax"), h("ul", null, rn.map(x => h("li", null, x)))));
+  }
+  if (!isDone && c.waxBy) card.append(h("div", { class: "banner " + (Date.now() >= c.waxBy - 15 * 60e3 ? "bad" : "warn") }, "Bare steel: wax it within the hour. ", h("span", { class: "cd", "data-until": c.waxBy }, ""), " left."));
+
+  const ol = h("ol", { class: "steps" });
+  const past = isDone ? L : L.slice(0, Math.max(ci, 0));
+  const rest = isDone || ci < 0 ? [] : L.slice(ci);
+  if (past.length) {
+    const open = !!ui.past[c._key];
+    ol.append(h("li", { class: "pastsum" }, h("button", { class: "rowbtn", "aria-expanded": String(open), onclick: () => { ui.past[c._key] = !open; render(); } },
+      h("span", { class: "num ok" }, "✓"), h("span", { class: "st" }, `${past.length} step${past.length > 1 ? "s" : ""} done`), h("span", { class: "link" }, open ? "Hide" : "Show"))));
+    if (open) past.forEach(s => ol.append(pastRow(c, s)));
+  }
+  let lastSec = null;
+  rest.forEach((s, j) => {
+    if (j === 0) { ol.append(currentStep(c, s, ci)); lastSec = s.sec; return; }
+    if (s.sec !== lastSec) { ol.append(h("li", { class: "sec", "aria-hidden": "true" }, s.sec)); lastSec = s.sec; }
+    ol.append((c.done || {})[s.k] ? pastRow(c, s) : nextRow(c, s, ci + j));
+  });
+  card.append(ol);
+  if (!isDone && L.pending) card.append(h("p", { class: "small muted alt" }, "Your answer decides the steps that follow."));
+  if (!isDone) card.append(h("p", { class: "small muted alt" }, "Did the rest without the app? ",
+    h("button", { class: "link", onclick: () => confirmBox(`Mark ${c.label} as done?`, "Every unchecked step is marked done, questions take their usual answer (refit it now, normal re-wax), and the chain is logged.", "Mark as done", () => markThrough(c._key, null)) }, "Mark this chain as done"), "."));
+  card.append(notesSection(c));
+  return card;
+}
+const detailOf = s => s.type === "potcheck" ? potCheckText(s) : s.d;
+function pastRow(c, s) {
+  const st = (c.done || {})[s.k] || {};
+  const ans = s.type === "choice" ? ((s.opts || []).find(o => o[0] === st.v) || [, st.v])[1] : null;
+  return h("li", { class: "srow past" + (st.skipped ? " skip" : "") },
+    h("span", { class: "num ok" }, st.skipped ? "–" : "✓"),
+    h("span", { class: "st" }, s.t, ans ? " · " + ans : null),
+    h("span", { class: "small muted mono" }, st.skipped ? "skipped" : (st.at ? fmtTime(st.at) : "")),
+    c.status !== "done" ? h("button", { class: "link", onclick: () => undoStep(c._key, s) }, "Undo") : h("span"));
+}
+function nextRow(c, s, i) {
+  const key = c._key + ":" + s.k, open = !!ui.open[key], d = detailOf(s);
+  const li = h("li", { class: "srow next" + (open ? " open" : "") },
+    h("button", { class: "rowbtn", "aria-expanded": String(open), onclick: () => { ui.open[key] = !open; render(); } },
+      h("span", { class: "num" }, String(i + 1)), h("span", { class: "st" }, s.t),
+      s.dur ? h("span", { class: "small muted mono" }, fmtDur(s.dur * 1000)) : h("span")));
+  if (open) li.append(h("div", { class: "nextbody" },
+    s.warn ? h("p", { class: s.autoDone ? "small muted" : "warnline" }, s.warn) : null,
+    d ? h("p", { class: "how" }, d) : null,
+    videoLinks(s.k),
+    h("button", { class: "link", onclick: () => markThrough(c._key, s.k) }, "Skip ahead to this step")));
+  return li;
+}
+function timerFace(t) {
+  return h("div", { class: "timer" },
+    h("span", { class: "cd big", "data-until": t.endsAt, "data-over": "1" }, ""),
+    h("div", { class: "tbar" }, h("i", { "data-bar-end": t.endsAt, "data-bar-dur": t.dur })));
+}
+function currentStep(c, s, i) {
+  const key = c._key + ":" + s.k, v = c.vals || {}, d = detailOf(s);
+  const running = !!(c.timer && c.timer.step === s.k);
+  const done = (val, o) => completeStep(c._key, s, val, o);
+  const li = h("li", { class: "now" });
+  li.append(h("div", { class: "eyebrow" }, h("span", { class: "num cur" }, String(i + 1)), s.sec), h("h2", { class: "nowt" }, s.t));
+  if (s.warn) li.append(h("p", { class: s.autoDone ? "small muted" : "warnline" }, s.warn));
+  const ctl = h("div", { class: "ctl" });
+  const skip = () => h("button", { class: "link", onclick: () => done(undefined, { skipped: true }) }, "Skip this step");
+  const bgNote = text => h("p", { class: "small muted" }, text);
+  switch (s.type) {
+    case "timer": {
+      if (running) {
+        li.append(timerFace(c.timer));
+        ctl.append(h("button", { class: "btn primary", onclick: () => done() }, "Done"), h("button", { class: "link", onclick: () => stopTimer(c._key) }, "Cancel timer"));
+      } else {
+        ctl.append(h("button", { class: "btn primary", onclick: () => startTimer(c._key, s) }, "Start " + fmtDur(s.dur * 1000) + " timer"), h("button", { class: "link", onclick: () => done() }, "Done without the timer"));
+        if (s.opt) ctl.append(skip());
+      }
+      li.append(ctl);
+      if (running && s.autoDone) li.append(bgNote("This timer keeps running in the background, even if you close the app or lock your phone. When it ends, the chain is marked done automatically, with no alert."));
+      else if (running && s.dur >= 600) li.append(bgNote("This timer keeps running in the background, even if you close the app or lock your phone. If the app isn't open when it ends, the alert shows the next time you open it."));
+      break;
+    }
+    case "rounds": {
+      const fld = s.field || "rounds", n = v[fld] || 0, unit = s.unit2 || "round", Unit = unit[0].toUpperCase() + unit.slice(1);
+      const aim = s.targetText || s.target, enough = n >= (s.target || 2) && !running;
+      li.append(h("p", { class: "count" }, running && s.dur
+        ? [`${Unit} `, h("b", { class: "mono" }, String(n)), " in progress"]
+        : [h("b", { class: "mono" }, String(n)), ` ${unit}${n === 1 ? "" : "s"} done`], aim ? ` · aim for ${aim}` : ""));
+      if (running) li.append(timerFace(c.timer));
+      if (s.dur) ctl.append(h("button", { class: "btn" + (enough ? "" : " primary"), disabled: running, onclick: () => startTimer(c._key, s) }, `Start ${unit} ${n + 1} · ${fmtDur(s.dur * 1000)}`));
+      else ctl.append(h("button", { class: "btn" + (enough ? "" : " primary"), onclick: () => mutate(c._key, x => { x.vals[fld] = (x.vals[fld] || 0) + 1; }) }, `${Unit} ${n + 1} done`));
+      ctl.append(h("button", { class: "btn" + (enough ? " primary" : ""), disabled: n < (s.min || 1), onclick: () => done(n) }, s.doneLabel || "Done"));
+      if (running) ctl.append(h("button", { class: "link", onclick: () => stopTimer(c._key) }, "Stop timer"));
+      else if (n && !s.dur) ctl.append(h("button", { class: "link", onclick: () => mutate(c._key, x => { x.vals[fld] = Math.max(0, (x.vals[fld] || 0) - 1); }) }, "Undo one"));
+      if (s.opt && !n) ctl.append(skip());
+      li.append(ctl);
+      if (running && s.dur >= 600) li.append(bgNote("This timer keeps running in the background, even if you close the app or lock your phone."));
+      break;
+    }
+    case "choice": {
+      ctl.classList.add("opts");
+      (s.opts || []).forEach(([val, label, end, ev, sub]) => ctl.append(h("button", { class: "opt" + (end ? " end" : ""), onclick: () => done(val, end ? { end: true, endEvent: ev } : {}) }, h("b", null, label), sub ? h("span", { class: "small muted" }, sub) : null)));
+      li.append(ctl);
+      break;
+    }
+    case "potcheck": {
+      const p = pot();
+      if (!p.melt) ctl.append(h("button", { class: "btn primary", onclick: potOn }, "Pot switched on"));
+      ctl.append(h("button", { class: "btn" + (p.melt ? " primary" : ""), onclick: () => { const q = pot(); if (q.melt && !q.readyAt) { q.readyAt = Date.now(); savePot(q); } done(p.readyTemp ?? undefined); } }, "It's hot: ready"),
+        h("button", { class: "link", onclick: readyDialog }, "Log temperature"));
+      li.append(ctl);
+      if (p.melt && !p.readyAt) li.append(h("p", { class: "small muted" }, "Pot on for ", h("span", { class: "cd", "data-since": p.melt.startedAt }, ""), ". You'll get an alert at the one-hour mark."));
+      break;
+    }
+    default: {
+      ctl.append(h("button", { class: "btn primary", onclick: () => done() }, "Done"));
+      if (s.opt) ctl.append(skip());
+      li.append(ctl);
+    }
+  }
+  if (d) {
+    li.append(h("div", null, h("button", { class: "link", "aria-expanded": String(!!ui.how[key]), onclick: () => { ui.how[key] = !ui.how[key]; render(); } }, ui.how[key] ? "Hide the details" : "How to do this")));
+    if (ui.how[key]) li.append(h("p", { class: "how" }, d));
+  }
+  const vids = videoLinks(s.k); if (vids) li.append(vids);
+  return li;
+}
+function notesSection(c) {
+  const open = !!ui.notes[c._key], n = (c.notes || []).length + (c.photos || []).length;
+  const sec = h("section", { class: "notes" },
+    h("button", { class: "disc", "aria-expanded": String(open), onclick: () => { ui.notes[c._key] = !open; render(); } }, "Notes" + (n ? ` (${n})` : ""), h("span", { class: "mono muted", "aria-hidden": "true" }, open ? "−" : "+")));
+  if (!open) return sec;
+  (c.notes || []).forEach(x => sec.append(h("div", { class: "note" }, h("time", null, fmtWhen(x.at)), x.text)));
+  const ta = h("textarea", { id: "note-" + c._key, placeholder: "Add a note", "aria-label": "New note" });
+  sec.append(ta, h("div", { class: "row" },
+    h("button", { class: "btn sm", onclick: () => { const t = ta.value; ta.value = ""; ta.blur(); addNote(c._key, t); } }, "Add note"), micButton(ta),
+    canPhoto() && c.status !== "done" ? photoInput(c._key, "general", "Add a photo", "link file-btn") : null));
+  if ((c.photos || []).length) sec.append(h("div", { class: "photos" }, c.photos.map(p => h("figure", null, photoImg(p), h("figcaption", null, (STEP_LIB[p.step]?.t || "Photo").slice(0, 40))))));
+  return sec;
+}
+function rewaxChain(old) {
+  track("rewax", wfStats(wfNow()));
+  const same = chains().find(c => c.status !== "done" && c.label === old.label);
+  if (same) { pick(same._key); toast(`${old.label} is already on the bench.`); return; }
+  const key = "chain_" + rid(), now = Date.now();
+  Store.write(key, { label: old.label, path: "waxed", wf: wfNow(), status: "active", createdAt: now, updatedAt: now, done: {}, vals: {}, timer: null, waxBy: null, photos: [], notes: [], meta: clone(old.meta || {}) });
+  pick(key);
+  toast(`New re-wax session for ${old.label}, using your current waxing method.`);
+}
+
+/* ---------- ticker ---------- */
+function tick() {
+  const now = Date.now();
+  document.querySelectorAll("[data-until]").forEach(el => {
+    const left = Number(el.dataset.until) - now;
+    el.textContent = (el.dataset.label || "") + (left >= 0 ? fmtDur(left) : (el.dataset.over ? fmtDur(left) : "0:00"));
+    el.classList.toggle("over", left < 0);
+    el.classList.toggle("flash", left < 0);
+  });
+  document.querySelectorAll("[data-since]").forEach(el => { el.textContent = fmtDur(now - Number(el.dataset.since)).replace("+", ""); });
+  document.querySelectorAll("[data-bar-end]").forEach(el => {
+    const dur = Number(el.dataset.barDur) * 1000, left = Number(el.dataset.barEnd) - now;
+    el.style.width = Math.max(0, Math.min(100, (1 - left / dur) * 100)) + "%";
+  });
+}
+let lastStatusSig = "";
+setInterval(() => {
+  tick(); checkAlarms();
+  // re-render when a chain crosses a status boundary (timer finished, wax-by window)
+  const sig = chains().map(c => c._key + chainStatus(c).cls).join("|");
+  if (sig !== lastStatusSig) { lastStatusSig = sig; render(); }
+}, 1000);
+
+/* ---------- boot ---------- */
+$("#btn-menu").addEventListener("click", menuDialog);
+$("#home").addEventListener("click", () => go("board"));
+render();
+Store.init().then(() => setMode());
+Promise.all([use("assets"), use("tts"), use("dictation"), use("downloads")]).then(([a, t, d, dl]) => { caps.assets = a; caps.tts = t; caps.dictation = d; caps.downloads = dl; wireDictation(); render(); });
+</script>
+</body>
+</html>
